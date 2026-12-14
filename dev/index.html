@@ -1903,8 +1903,6 @@ function outRun(args) {
     runStop = null;
     if (byUser) {
       const sc = totalScore();
-      logEl.insertAdjacentHTML("beforeend",
-        L(`게임 종료 — ${sc}점 (스테이지 ${cleared}개 클리어)`, "o-dim"));
       offerRank(sc);
       if (!HARD) {
         appendBlock(L(`더 어려운 도전은 <span class="o-cyn">game hard</span> 로 시작해 보세요! <span class="o-dim">(넓은 낭떠러지 · 스테이지마다 속도 ↑)</span>`, "o-dim"), true);
