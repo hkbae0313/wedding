@@ -1142,11 +1142,8 @@ function outRun(args) {
   }
   loadStage(0);
 
-  const logEl = appendBlock(
-    L(`RUN TO HYOKYOUNG${HARD ? ` <span class="o-red">[HARD]</span>` : ""} <span class="o-dim">— 전 ${STAGES.length}스테이지 · 탭해서 점프!</span>`)
-    + (HARD ? L(`<span class="o-red">하드 모드 🔥</span> <span class="o-dim">— 낭떠러지가 넓고 스테이지마다 속도가 빨라집니다!</span>`) : "")
-    + L(`<span class="o-dim">♥ ${HEART_BASE}점 · ${COMBO_STEP}개 연속마다 배수 ↑ (최대 ×${COMBO_MAX})</span>`)
-    + L(`<span class="o-dim">버그 밟기 ${STOMP_BASE}점 · 클리어 ${CLEAR_BONUS}점 · 무사고 ${NOHIT_BONUS}점</span>`), true);
+  appendBlock(
+    L(`RUN TO HYOKYOUNG${HARD ? ` <span class="o-red">[HARD]</span>` : ""}`), true);
   scrollBottom();
 
   const modal = document.createElement("div");
