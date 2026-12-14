@@ -1020,9 +1020,9 @@ let runStop = null;
 let runGen = 0;   // 게임 세대 — 앞 게임에 걸린 타이머가 새 게임을 건드리지 못하게 한다
 function outRun(args) {
   if (runStop) runStop(false);
-  /* 하객 중에는 이런 게임을 처음 해 보는 분도 있다.
-     run easy — 낭떠러지를 한 타일씩 좁히고 속도도 올리지 않는다. */
-  const EASY = Array.isArray(args) && /^easy$|^쉬움$/i.test(args[0] || "");
+  /* 기본(game)은 누구나 편하게 즐길 수 있는 쉬움 난이도.
+     game hard — 낭떠러지가 원래 폭(넓음)이고 스테이지마다 속도가 빨라진다. */
+  const HARD = Array.isArray(args) && /^hard$|^어려움$/i.test(args[0] || "");
   const gen = ++runGen;
   const alive = () => runGen === gen;
 
@@ -1101,18 +1101,18 @@ function outRun(args) {
   function loadStage(i) {
     const st = STAGES[i];
     LW = st.lw; GOAL = st.goal;
-    GAPS = EASY ? st.gaps.map(([g, w]) => [g, Math.max(2, w - 1)]) : st.gaps;
+    GAPS = HARD ? st.gaps : st.gaps.map(([g, w]) => [g, Math.max(2, w - 1)]);
     BLOCKS = st.blocks; BUGS = st.bugs; HEARTS0 = st.hearts;
     RINGS0 = st.rings || [];
     POWERS0 = st.powers || [];
-    SPD = EASY ? SPD_BASE : SPD_BASE + SPD_STEP * i;
+    SPD = HARD ? SPD_BASE + SPD_STEP * i : SPD_BASE;
   }
   loadStage(0);
 
   const logEl = appendBlock(
-    L(`RUN TO HYOKYOUNG <span class="o-dim">— 전 ${STAGES.length}스테이지 · 탭해서 점프!</span>`)
-    + (EASY ? L(`<span class="o-ylw">쉬움 모드</span> <span class="o-dim">— 낭떠러지가 좁고 속도도 그대로입니다. 랭킹에는 올라가지 않아요.</span>`)
-            : L(`<span class="o-dim">어려우면 <span class="o-cyn">game easy</span> 로 다시 시작해 보세요.</span>`))
+    L(`RUN TO HYOKYOUNG${HARD ? ` <span class="o-red">[HARD]</span>` : ""} <span class="o-dim">— 전 ${STAGES.length}스테이지 · 탭해서 점프!</span>`)
+    + (HARD ? L(`<span class="o-red">하드 모드 🔥</span> <span class="o-dim">— 낭떠러지가 넓고 스테이지마다 속도가 빨라집니다!</span>`)
+            : L(`<span class="o-dim">더 어려운 도전은 <span class="o-cyn">game hard</span> 로 시작해 보세요.</span>`))
     + L(`<span class="o-dim">♥ ${HEART_BASE}점 · ${COMBO_STEP}개 연속마다 배수 ↑ (최대 ×${COMBO_MAX})</span>`)
     + L(`<span class="o-dim">버그 밟기 ${STOMP_BASE}점 · 클리어 ${CLEAR_BONUS}점 · 무사고 ${NOHIT_BONUS}점</span>`)
     + L(`<span class="o-dim">💐 부케를 먹으면 잠깐 무적 — 버그에 닿아도 안 넘어져요 (낭떠러지는 조심!)</span>`), true);
@@ -1123,7 +1123,7 @@ function outRun(args) {
   modal.setAttribute("role", "dialog");
   modal.setAttribute("aria-label", "RUN TO HYOKYOUNG 게임");
   modal.innerHTML = `
-    <div class="run-title">RUN TO HYOKYOUNG</div>
+    <div class="run-title">RUN TO HYOKYOUNG${HARD ? " · HARD" : ""}</div>
     <canvas class="run-cv" width="${W}" height="${H}" role="img"
             aria-label="달리기 게임 화면. 화면을 탭하거나 스페이스바로 점프하고, Q 를 누르면 종료합니다."></canvas>
     <div class="run-hud"></div>
@@ -1155,7 +1155,7 @@ function outRun(args) {
   let rings, ringHere = 0, ringsGot = 0;
   let powers, star = 0;        // 무적 남은 프레임
   let pops = [], parts = [], shake = 0, ready = 0, readyMax = 0, wasOn = false;
-  const BEST_KEY = EASY ? "runBestEasy" : "runBest";
+  const BEST_KEY = HARD ? "runBestHard" : "runBest";
   try { best = parseInt(localStorage.getItem(BEST_KEY), 10) || 0; } catch {}
   const curHearts = () => hearts.filter((h) => h.got).length;
   const mult = () => Math.min(COMBO_MAX, 1 + Math.floor(combo / COMBO_STEP));
@@ -1693,13 +1693,7 @@ function outRun(args) {
   function offerRank(score) {
     if (rankShown || score < 1) return;
     rankShown = true;
-    if (EASY) {
-      appendBlock(L(`쉬움 모드 기록 <b>${score}점</b> <span class="o-dim">— 랭킹에는 올라가지 않습니다.</span>`, "o-ylw")
-        + L(`<span class="o-cyn">game</span> 으로 정식 도전!`, "o-dim"), true);
-      scrollBottom();
-      return;
-    }
-    const box = appendBlock(L(`기록 <b>${score}점</b> — 스테이지 ${cleared}개 클리어`
+    const box = appendBlock(L(`기록 <b>${score}점</b>${HARD ? ` <span class="o-red">[HARD]</span>` : ""} — 스테이지 ${cleared}개 클리어`
       + `${stomps ? ` · 버그 ${stomps}마리` : ""}${deaths ? ` · 넘어짐 ${deaths}회` : ""}`, "o-grn"), true);
     showRankForm(box, score);
     scrollBottom();
@@ -1754,7 +1748,7 @@ const COMMANDS = {
 /* Tab 자동완성 후보 — 인자까지 포함한 전체 명령 문자열 */
 const COMPLETIONS = [...new Set(Object.keys(COMMANDS).concat([
   "clear", "cat", "cd ..", "sudo marry", "git log", "npm test",
-  "game easy", "theme amber", "theme green", "theme default",
+  "game hard", "theme amber", "theme green", "theme default",
 ]))].sort();
 
 const CAT_FILES = {
