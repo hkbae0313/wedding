@@ -190,7 +190,7 @@
           id="hero-main-photo"
           src=""
           alt="신랑 신부 웨딩 메인 사진"
-          class="w-full aspect-[4/5] object-cover block"
+          class="w-full aspect-[3/4] object-cover object-[50%_75%] block"
         />
       </div>
 
@@ -297,6 +297,13 @@
       <p class="text-[12.5px] text-[#9C948C] mb-7">사진을 누르면 크게 보실 수 있습니다</p>
 
       <div id="gallery-grid" class="grid grid-cols-3 gap-2"></div>
+      <div id="gallery-toggle-wrap" class="mt-5 hidden">
+        <button
+          type="button"
+          id="gallery-toggle-btn"
+          class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full border border-[#D8CFC3] bg-white text-[13px] font-medium text-[#6E6862] shadow-sm hover:bg-[#F3EFE9] active:scale-[0.98] transition"
+        ></button>
+      </div>
     </section>
 
     <div class="section-divider"></div>
@@ -608,17 +615,37 @@
       },
 
       // 이미지 경로 설정
-      // GitHub 저장소에 images 폴더를 만들고 './images/main.webp' 처럼 교체하세요.
       images: {
-        main: createPlaceholderSvg('MANGAP & HYOKYUNG', 'images/main.webp 로 교체해 주세요', '#EDE7DD', '#8B735B', 'portrait'),
+        main: './images/main.jpg',
         map: createPlaceholderSvg('BRIDE VALLEY', '서울 강남구 강남대로 262 캠코양재타워 B1층', '#EFECE6', '#7A6855', 'map'),
         gallery: [
-          { src: createPlaceholderSvg('01', 'images/gallery-01.webp', '#F0EAE1'), caption: '따스한 봄날의 기록' },
-          { src: createPlaceholderSvg('02', 'images/gallery-02.webp', '#EAE4DA'), caption: '함께 웃던 오후' },
-          { src: createPlaceholderSvg('03', 'images/gallery-03.webp', '#F2ECE4'), caption: '서로를 바라보는 순간' },
-          { src: createPlaceholderSvg('04', 'images/gallery-04.webp', '#E9E2D7'), caption: '우리의 약속' },
-          { src: createPlaceholderSvg('05', 'images/gallery-05.webp', '#EFE9DF'), caption: '설레는 시작' },
-          { src: createPlaceholderSvg('06', 'images/gallery-06.webp', '#ECE5DB'), caption: '영원히 기억할 날' }
+          { src: './images/gallery-01.jpg', caption: '' },
+          { src: './images/gallery-02.jpg', caption: '' },
+          { src: './images/gallery-03.jpg', caption: '' },
+          { src: './images/gallery-04.jpg', caption: '' },
+          { src: './images/gallery-05.jpg', caption: '' },
+          { src: './images/gallery-06.jpg', caption: '' },
+          { src: './images/gallery-07.jpg', caption: '' },
+          { src: './images/gallery-08.jpg', caption: '' },
+          { src: './images/gallery-09.jpg', caption: '' },
+          { src: './images/gallery-10.jpg', caption: '' },
+          { src: './images/gallery-11.jpg', caption: '' },
+          { src: './images/gallery-12.jpg', caption: '' },
+          { src: './images/gallery-13.jpg', caption: '' },
+          { src: './images/gallery-14.jpg', caption: '' },
+          { src: './images/gallery-15.jpg', caption: '' },
+          { src: './images/gallery-16.jpg', caption: '' },
+          { src: './images/gallery-17.jpg', caption: '' },
+          { src: './images/gallery-18.jpg', caption: '' },
+          { src: './images/gallery-19.jpg', caption: '' },
+          { src: './images/gallery-20.jpg', caption: '' },
+          { src: './images/gallery-21.jpg', caption: '' },
+          { src: './images/gallery-22.jpg', caption: '' },
+          { src: './images/gallery-23.jpg', caption: '' },
+          { src: './images/gallery-24.jpg', caption: '' },
+          { src: './images/gallery-25.jpg', caption: '' },
+          { src: './images/gallery-26.jpg', caption: '' },
+          { src: './images/gallery-27.jpg', caption: '' }
         ]
       },
 
@@ -770,22 +797,46 @@
 
     function renderGallery() {
       const grid = document.getElementById('gallery-grid');
-      grid.innerHTML = WEDDING_CONFIG.images.gallery
-        .map((item, idx) => `
-          <button
-            type="button"
-            class="gallery-thumb relative aspect-square rounded-xl overflow-hidden border border-[#E8E2D9] bg-[#F3EFE9] focus:outline-none"
-            data-index="${idx}"
-            aria-label="갤러리 사진 ${idx + 1} 크게 보기"
-          >
-            <img src="${item.src}" alt="${item.caption || '웨딩 사진'}" loading="lazy" class="w-full h-full object-cover block" />
-          </button>
-        `)
-        .join('');
+      const toggleWrap = document.getElementById('gallery-toggle-wrap');
+      const toggleBtn = document.getElementById('gallery-toggle-btn');
+      const photos = WEDDING_CONFIG.images.gallery;
+      const INITIAL_COUNT = 9;
+      let expanded = false;
 
-      grid.querySelectorAll('.gallery-thumb').forEach((btn) => {
-        btn.addEventListener('click', () => openLightbox(Number(btn.dataset.index)));
+      function draw() {
+        const visibleCount = expanded ? photos.length : Math.min(INITIAL_COUNT, photos.length);
+        grid.innerHTML = photos
+          .slice(0, visibleCount)
+          .map((item, idx) => `
+            <button
+              type="button"
+              class="gallery-thumb relative aspect-square rounded-xl overflow-hidden border border-[#E8E2D9] bg-[#F3EFE9] focus:outline-none"
+              data-index="${idx}"
+              aria-label="갤러리 사진 ${idx + 1} 크게 보기"
+            >
+              <img src="${item.src}" alt="${item.caption || '웨딩 사진 ' + (idx + 1)}" loading="lazy" class="w-full h-full object-cover object-[50%_25%] block" />
+            </button>
+          `)
+          .join('');
+
+        grid.querySelectorAll('.gallery-thumb').forEach((btn) => {
+          btn.addEventListener('click', () => openLightbox(Number(btn.dataset.index)));
+        });
+
+        if (photos.length > INITIAL_COUNT) {
+          toggleWrap.classList.remove('hidden');
+          toggleBtn.textContent = expanded ? '사진 접기' : `사진 더보기 (${INITIAL_COUNT} / ${photos.length})`;
+        } else {
+          toggleWrap.classList.add('hidden');
+        }
+      }
+
+      toggleBtn.addEventListener('click', () => {
+        expanded = !expanded;
+        draw();
       });
+
+      draw();
     }
 
     function renderLocation() {
