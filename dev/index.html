@@ -1171,6 +1171,7 @@ function outRun(args) {
 
   let hearts, foes, p, cam, dead, won, tick = 0, deaths = 0, best = 0;
   let banked = 0, cleared = 0, allDone = false;   // 이전 스테이지에서 확정된 점수
+  let canContinue = false, lastClearBonus = 0, lastNoHit = false;
   let combo = 0, chain = 0, stagePts = 0, stageDied = 0, stomps = 0;
   let rings, ringHere = 0, ringsGot = 0;
   let powers, star = 0;        // 무적 남은 프레임
@@ -1354,22 +1355,26 @@ function outRun(args) {
     }
     if (!dead && p.x + p.w > GOAL * T) {
       won = 1;
+      canContinue = false;
+      holding = false;
       for (const c of ["#ff5c8a", "#e3b341", "#3fb950", "#ffffff", "#79c0ff"])
         burst(GOAL * T - 2, GY * T - 20, 8, c, 2.6);
-      banked += stagePts + CLEAR_BONUS + (stageDied ? 0 : NOHIT_BONUS);
+      lastNoHit = !stageDied;
+      lastClearBonus = CLEAR_BONUS + (lastNoHit ? NOHIT_BONUS : 0);
+      banked += stagePts + lastClearBonus;
       ringsGot += ringHere;          // 스테이지를 실제로 깼을 때만 확정
       stagePts = 0; stageDied = 0; ringHere = 0;
       cleared++;
       if (stage < STAGES.length - 1) {
         SFX.stageClear();
-        setTimeout(() => { if (alive() && !allDone) { stage++; loadStage(stage); reset(); startReady(150); stageDied = 0; won = 0; } }, 1800);
+        // 점프 탭 연타로 클리어 화면이 바로 넘어가지 않도록 잠깐만 막았다가 탭 허용
+        setTimeout(() => { if (alive() && won && !allDone) canContinue = true; }, 550);
       } else {
         allDone = true;
         SFX.allClear();
-        setTimeout(() => { if (alive()) stop(true); }, 3800);   // 엔딩 축하 화면 후 결과로
         const sc = banked;
         if (sc > best) { best = sc; try { localStorage.setItem(BEST_KEY, best); } catch {} }
-        offerRank(sc);
+        setTimeout(() => { if (alive() && allDone) canContinue = true; }, 700);
       }
     }
     cam = Math.max(0, Math.min(p.x - 110, LW * T - W));
@@ -1603,22 +1608,42 @@ function outRun(args) {
     ctx.fillStyle = "#e3b341";
     ctx.fillText(`(${remainM}m)`, W - 6, 11);
 
-    // 올클리어 엔딩 배너
+    // 스테이지 클리어 / 올클리어 배너
     if (allDone) {
-      const bx = 26, by = 24, bw = W - 52, bh = 64;
-      px(bx, by, bw, bh, "rgba(13,17,23,.9)");
+      const bx = 24, by = 22, bw = W - 48, bh = 74;
+      px(bx, by, bw, bh, "rgba(13,17,23,.92)");
       px(bx, by, bw, 1, "#ff7eb6"); px(bx, by + bh - 1, bw, 1, "#3fb950");
       px(bx, by, 1, bh, "#ff7eb6"); px(bx + bw - 1, by, 1, bh, "#3fb950");
       ctx.textAlign = "center";
       ctx.font = 'bold 13px "Nanum Gothic Coding", ui-monospace, sans-serif';
       ctx.fillStyle = "#ff9ccb";
-      ctx.fillText("만갑 ♥ 효경", W / 2, by + 22);
+      ctx.fillText("만갑 ♥ 효경", W / 2, by + 21);
       ctx.font = 'bold 9.5px "Nanum Gothic Coding", ui-monospace, sans-serif';
       ctx.fillStyle = "#3fb950";
-      ctx.fillText("드디어 도착! 결혼식에 초대합니다", W / 2, by + 40);
+      ctx.fillText("드디어 도착! 결혼식에 초대합니다", W / 2, by + 38);
       ctx.font = '8px "Nanum Gothic Coding", ui-monospace, sans-serif';
       ctx.fillStyle = "#e3b341";
-      ctx.fillText(`2027.03.06 브라이드 밸리 · ${banked}점`, W / 2, by + 55);
+      ctx.fillText(`2027.03.06 브라이드 밸리 · ${banked}점`, W / 2, by + 53);
+      if (canContinue && Math.floor(tick / 24) % 2 === 0) {
+        ctx.fillStyle = "#79c0ff";
+        ctx.fillText("▶ 화면을 탭해 결과 보기", W / 2, by + 67);
+      }
+    } else if (won) {
+      const bx = 30, by = 26, bw = W - 60, bh = 56;
+      px(bx, by, bw, bh, "rgba(13,17,23,.92)");
+      px(bx, by, bw, 1, "#3fb950"); px(bx, by + bh - 1, bw, 1, "#3fb950");
+      px(bx, by, 1, bh, "#3fb950"); px(bx + bw - 1, by, 1, bh, "#3fb950");
+      ctx.textAlign = "center";
+      ctx.font = 'bold 11px "Nanum Gothic Coding", ui-monospace, sans-serif';
+      ctx.fillStyle = "#3fb950";
+      ctx.fillText(`STAGE ${stage + 1} CLEAR!`, W / 2, by + 20);
+      ctx.font = '8.5px "Nanum Gothic Coding", ui-monospace, sans-serif';
+      ctx.fillStyle = "#e3b341";
+      ctx.fillText(`효경이에게 한 걸음 더 가까이! (+${lastClearBonus}점)`, W / 2, by + 35);
+      if (canContinue && Math.floor(tick / 24) % 2 === 0) {
+        ctx.fillStyle = "#79c0ff";
+        ctx.fillText("▶ 화면을 탭해 다음 스테이지로", W / 2, by + 49);
+      }
     }
 
     // 시작 카운트다운
@@ -1643,10 +1668,10 @@ function outRun(args) {
     const m = mult();
     const head = `STAGE ${stage + 1}/${STAGES.length} <span class="o-dim">${STAGES[stage].name}</span>`;
     hud.innerHTML = allDone
-      ? `🎉 만갑 ♥ 효경 드디어 도착! <b>${banked}점</b><br>`
-        + `${ringsGot === STAGES.length ? `<span class="o-ylw">💍 반지 전부!</span> · ` : ringsGot ? `💍 ${ringsGot}/${STAGES.length} · ` : ""}`
-        + `${deaths ? `넘어진 횟수 ${deaths}` : "무사고!"} · 다시: <b>game</b>`
-      : won ? `✅ 효경이에게 한 걸음 더 가까이! <b>+${CLEAR_BONUS + (stageDied ? 0 : NOHIT_BONUS)}</b>${stageDied ? "" : ` <span class="o-grn">무사고!</span>`}<br>다음 스테이지로 이동합니다…`
+      ? `🎉 만갑 ♥ 효경 드디어 도착! <b>${banked}점</b>`
+        + `${ringsGot === STAGES.length ? ` · <span class="o-ylw">💍 반지 전부!</span>` : ringsGot ? ` · 💍 ${ringsGot}/${STAGES.length}` : ""}`
+        + `${deaths ? ` · 넘어짐 ${deaths}회` : " · 무사고!"}<br><span class="o-cyn">화면을 탭(또는 Space)해서 결과 보기 ▶</span>`
+      : won ? `✅ 효경이에게 한 걸음 더 가까이! <b>+${lastClearBonus}</b>${lastNoHit ? ` <span class="o-grn">무사고!</span>` : ""}<br><span class="o-cyn">화면을 탭(또는 Space)해서 다음 스테이지로 ▶</span>`
       : dead ? `💥 앗! 만갑이 넘어졌다… 효경이가 기다려요!<br><span class="o-dim">이 스테이지 점수·배수 초기화</span>`
       : `${head} · 만갑→효경 <b>${remainM}m</b><br>` +
         `♥ ${got}/${hearts.length}　` +
@@ -1679,10 +1704,25 @@ function outRun(args) {
 
   // ---------- 조작: 원버튼 ----------
   try { getSelection()?.removeAllRanges(); } catch {}
+  function advance() {
+    if (!won || !canContinue) return;
+    canContinue = false;
+    if (allDone) {
+      stop(true);
+    } else {
+      stage++;
+      loadStage(stage);
+      reset();
+      startReady(150);
+      stageDied = 0;
+      won = 0;
+    }
+  }
   const press = (e) => {
     const q = e.target.closest && e.target.closest('button[data-k="q"]');
     if (q) { e.preventDefault(); stop(true); return; }
     e.preventDefault();
+    if (won) { advance(); return; }
     holding = true;
     jump();
   };
@@ -1709,6 +1749,11 @@ function outRun(args) {
     if (!typing && (e.key === "q" || e.key === "Q")) { e.preventDefault(); stop(true); return; }
     // 명령어를 입력하는 중이면 스페이스는 글자로 넘겨준다 (입력창이 비어 있으면 점프)
     if (typing) return;
+    if (won && (e.key === " " || e.key === "ArrowUp" || e.key === "Spacebar" || e.key === "Enter")) {
+      e.preventDefault(); e.stopPropagation();
+      advance();
+      return;
+    }
     if (e.key === " " || e.key === "ArrowUp" || e.key === "Spacebar") {
       e.preventDefault(); e.stopPropagation();
       holding = true; jump();
