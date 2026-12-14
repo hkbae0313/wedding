@@ -263,8 +263,20 @@
     touch-action: manipulation;
   }
   .run-close:active { background: #1c2431; border-color: var(--cyn); }
-  .run-title { font-size: 13px; color: var(--grn); letter-spacing: 1px; }
-  .run-modal .run-cv { width: 100%; max-width: 420px; max-height: 50vh; }
+  .run-title { font-size: 11.5px; color: var(--dim); letter-spacing: 1.5px; }
+  .run-stage {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 5px 12px; border-radius: 999px;
+    background: var(--card); border: 1px solid var(--grn);
+    box-shadow: 0 0 12px rgba(63, 185, 80, .18);
+  }
+  .run-stage .rs-num {
+    font-size: 11px; font-weight: 700; color: var(--grn); letter-spacing: .5px;
+  }
+  .run-stage .rs-name {
+    font-size: 13.5px; font-weight: 700; color: var(--ylw);
+  }
+  .run-modal .run-cv { width: 100%; max-width: 420px; max-height: 48vh; }
 
   .run-cv {
     width: 100%; max-width: 320px; display: block; margin: 0 auto;
@@ -1140,6 +1152,7 @@ function outRun(args) {
   modal.innerHTML = `
     <button type="button" class="run-close" data-k="q" aria-label="게임 나가기">✕ 나가기</button>
     <div class="run-title">RUN TO HYOKYOUNG${HARD ? " · HARD" : ""}</div>
+    <div class="run-stage"></div>
     <canvas class="run-cv" width="${W}" height="${H}" role="img"
             aria-label="달리기 게임 화면. 화면을 탭하거나 스페이스바로 점프하고, Q 를 누르면 종료합니다."></canvas>
     <div class="run-hud"></div>
@@ -1158,6 +1171,7 @@ function outRun(args) {
 
   const cv = modal.querySelector(".run-cv");
   const ctx = cv.getContext("2d");
+  const stageEl = modal.querySelector(".run-stage");
   const hud = modal.querySelector(".run-hud");
   ctx.imageSmoothingEnabled = false;
 
@@ -1632,20 +1646,23 @@ function outRun(args) {
         ctx.fillText("▶ 화면을 탭해 결과 보기", W / 2, by + 67);
       }
     } else if (won) {
-      const bx = 30, by = 26, bw = W - 60, bh = 56;
+      const bx = 24, by = 22, bw = W - 48, bh = 68;
       px(bx, by, bw, bh, "rgba(13,17,23,.92)");
       px(bx, by, bw, 1, "#3fb950"); px(bx, by + bh - 1, bw, 1, "#3fb950");
       px(bx, by, 1, bh, "#3fb950"); px(bx + bw - 1, by, 1, bh, "#3fb950");
       ctx.textAlign = "center";
-      ctx.font = 'bold 11px "Nanum Gothic Coding", ui-monospace, sans-serif';
+      ctx.font = 'bold 9px "Nanum Gothic Coding", ui-monospace, sans-serif';
       ctx.fillStyle = "#3fb950";
-      ctx.fillText(`STAGE ${stage + 1} CLEAR!`, W / 2, by + 20);
-      ctx.font = '8.5px "Nanum Gothic Coding", ui-monospace, sans-serif';
-      ctx.fillStyle = "#e3b341";
-      ctx.fillText(`효경이에게 한 걸음 더 가까이! (+${lastClearBonus}점)`, W / 2, by + 35);
+      ctx.fillText(`STAGE ${stage + 1} CLEAR!`, W / 2, by + 17);
+      ctx.font = 'bold 11.5px "Nanum Gothic Coding", ui-monospace, sans-serif';
+      ctx.fillStyle = "#ffe08a";
+      ctx.fillText(STAGES[stage].name, W / 2, by + 34);
+      ctx.font = '8px "Nanum Gothic Coding", ui-monospace, sans-serif';
+      ctx.fillStyle = "#c9d1d9";
+      ctx.fillText(`효경이에게 한 걸음 더 가까이! (+${lastClearBonus}점)`, W / 2, by + 48);
       if (canContinue && Math.floor(tick / 24) % 2 === 0) {
         ctx.fillStyle = "#79c0ff";
-        ctx.fillText("▶ 화면을 탭해 다음 스테이지로", W / 2, by + 49);
+        ctx.fillText("▶ 화면을 탭해 다음 스테이지로", W / 2, by + 61);
       }
     }
 
@@ -1653,35 +1670,44 @@ function outRun(args) {
     if (ready > 0) {
       const secs = Math.ceil(ready / 60);
       const txt = readyMax > 90 ? (secs > 1 ? String(secs - 1) : "GO!") : "GO!";
-      ctx.fillStyle = "rgba(1,4,9,.55)";
+      ctx.fillStyle = "rgba(1,4,9,.65)";
       ctx.fillRect(0, 0, W, H);
       ctx.textAlign = "center";
+      if (readyMax > 90) {
+        const bx = 26, by = 32, bw = W - 52, bh = 44;
+        px(bx, by, bw, bh, "rgba(13,17,23,.92)");
+        px(bx, by, bw, 1, C.gt); px(bx, by + bh - 1, bw, 1, C.gt);
+        px(bx, by, 1, bh, C.gt); px(bx + bw - 1, by, 1, bh, C.gt);
+        ctx.font = 'bold 8.5px "Nanum Gothic Coding", ui-monospace, sans-serif';
+        ctx.fillStyle = C.gt;
+        ctx.fillText(`STAGE ${stage + 1} / ${STAGES.length}`, W / 2, by + 16);
+        ctx.font = 'bold 12.5px "Nanum Gothic Coding", ui-monospace, sans-serif';
+        ctx.fillStyle = "#ffe08a";
+        ctx.fillText(STAGES[stage].name, W / 2, by + 34);
+      }
       ctx.fillStyle = C.gt;
       ctx.font = "bold 26px ui-monospace, monospace";
-      ctx.fillText(txt, W / 2, H / 2 + 8);
-      if (readyMax > 90) {
-        ctx.font = 'bold 9px "Nanum Gothic Coding", ui-monospace, sans-serif';
-        ctx.fillStyle = "#c9d1d9";
-        ctx.fillText(`STAGE ${stage + 1} · ${STAGES[stage].name}`, W / 2, H / 2 - 24);
-      }
+      ctx.fillText(txt, W / 2, H / 2 + 22);
     }
     ctx.textAlign = "left";
 
+    const stageHtml = `<span class="rs-num">STAGE ${stage + 1}/${STAGES.length}</span><span class="rs-name">${STAGES[stage].name}</span>`;
+    if (stageEl.dataset.h !== stageHtml) { stageEl.dataset.h = stageHtml; stageEl.innerHTML = stageHtml; }
+
     const got = curHearts();
     const m = mult();
-    const head = `STAGE ${stage + 1}/${STAGES.length} <span class="o-dim">${STAGES[stage].name}</span>`;
     hud.innerHTML = allDone
       ? `🎉 만갑 ♥ 효경 드디어 도착! <b>${banked}점</b>`
         + `${ringsGot === STAGES.length ? ` · <span class="o-ylw">💍 반지 전부!</span>` : ringsGot ? ` · 💍 ${ringsGot}/${STAGES.length}` : ""}`
         + `${deaths ? ` · 넘어짐 ${deaths}회` : " · 무사고!"}<br><span class="o-cyn">화면을 탭(또는 Space)해서 결과 보기 ▶</span>`
       : won ? `✅ 효경이에게 한 걸음 더 가까이! <b>+${lastClearBonus}</b>${lastNoHit ? ` <span class="o-grn">무사고!</span>` : ""}<br><span class="o-cyn">화면을 탭(또는 Space)해서 다음 스테이지로 ▶</span>`
       : dead ? `💥 앗! 만갑이 넘어졌다… 효경이가 기다려요!<br><span class="o-cyn">화면을 탭(또는 Space)해서 다시 도전 ▶</span>`
-      : `${head} · 만갑→효경 <b>${remainM}m</b><br>` +
-        `♥ ${got}/${hearts.length}　` +
+      : `만갑→효경 <b>${remainM}m</b>　♥ ${got}/${hearts.length}　` +
         (m > 1 ? `<span class="o-ylw">×${m}</span>　` : `<span class="o-dim">×1</span>　`) +
-        (rings.length ? (rings[0].got ? `<span class="o-ylw">💍</span>　` : `<span class="o-dim">💍</span>　`) : "") +
+        (rings.length ? (rings[0].got ? `<span class="o-ylw">💍</span>` : `<span class="o-dim">💍</span>`) : "") +
+        `<br>` +
         (star > 0 ? `<span class="o-ylw">💐 사랑의 힘 ${Math.ceil(star / 60)}s</span>　` : "") +
-        `<b>${totalScore()}점</b>` + (best ? ` <span class="o-dim">최고 ${best}</span>` : "");
+        `<b>${totalScore()}점</b>` + (best ? ` <span class="o-dim">· 최고 ${best}점</span>` : "");
   }
 
   /* 전화가 오거나 다른 앱으로 넘어가면 멈춘다 — 돌아왔을 때 죽어 있으면 억울하다 */
