@@ -300,6 +300,28 @@
     image-rendering: pixelated; background: #070c13;
     border: 1px solid var(--line); border-radius: 4px;
   }
+  .score-card {
+    margin: 6px 0 4px; padding: 10px 12px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+    font-size: 12.5px; line-height: 1.75;
+  }
+  .score-card .sc-head {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+    padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px dashed var(--line);
+    font-weight: 700; color: var(--txt);
+  }
+  .score-card .sc-head b { font-size: 15px; }
+  .score-card .sc-rows { display: flex; flex-direction: column; gap: 2px; }
+  .score-card .sc-row {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+    color: var(--txt);
+  }
+  .score-card .sc-row small { color: var(--dim); font-size: 11px; }
+  .score-card .sc-row b { color: var(--ylw); font-weight: 400; flex: 0 0 auto; }
+  .score-card .sc-foot {
+    margin-top: 6px; padding-top: 5px; border-top: 1px dashed #21262d;
+    font-size: 11.5px; color: var(--dim);
+  }
 
   /* ---------- 랭킹 ---------- */
   .rank-form {
@@ -1219,7 +1241,9 @@ function outRun(args) {
   };
 
   let hearts, foes, p, cam, dead, won, tick = 0, deaths = 0, best = 0;
-  let banked = 0, cleared = 0, allDone = false;   // 이전 스테이지에서 확정된 점수
+  let banked = 0, cleared = 0, noHitCleared = 0, allDone = false;   // 이전 스테이지에서 확정된 점수
+  let bankedHeartCnt = 0, bankedHeartPts = 0, bankedStompCnt = 0, bankedStompPts = 0;
+  let stageHeartCnt = 0, stageHeartPts = 0, stageStompCnt = 0, stageStompPts = 0;
   let canContinue = false, canRetry = false, lastClearBonus = 0, lastNoHit = false;
   let combo = 0, chain = 0, stagePts = 0, stageDied = 0, stomps = 0;
   let rings, ringHere = 0, ringsGot = 0;
@@ -1242,6 +1266,7 @@ function outRun(args) {
     star = 0;
     cam = 0; dead = 0; won = 0;
     combo = 0; chain = 0; stagePts = 0;
+    stageHeartCnt = 0; stageHeartPts = 0; stageStompCnt = 0; stageStompPts = 0;
     pops = []; parts = []; shake = 0; wasOn = false; ringHere = 0;
   }
 
@@ -1355,18 +1380,18 @@ function outRun(args) {
       if (p.x + p.w > f.x + 2 && p.x < f.x + f.w - 2 &&
           p.y + p.h > f.y + 2 && p.y < f.y + f.h) {
         if (p.vy > 0 && p.y + p.h - p.vy <= f.y + 7) {
-          f.dead = 1; p.vy = -6.4; stomps++;
+          f.dead = 1; p.vy = -6.4; stomps++; stageStompCnt++;
           chain = Math.min(STOMP_CHAIN_MAX, chain + 1);
           const gain = STOMP_BASE * Math.pow(2, chain - 1);   // 착지 없이 연달아 밟으면 5·10·20·40
-          stagePts += gain;
+          stagePts += gain; stageStompPts += gain;
           pop(f.x + 6, f.y - 4, `+${gain}`, chain > 1 ? "#e3b341" : "#f0f6fc");
           burst(f.x + 6, f.y + 6, 6, "#8b3a3a", 1.6);
           SFX.stomp();
         }
         else if (star > 0) {
           // 무적 — 들이받으면 버그가 터진다. 밟기보다는 적게 줘서 밟는 쪽이 여전히 이득이다
-          f.dead = 1; stomps++;
-          stagePts += PLOW_BONUS;
+          f.dead = 1; stomps++; stageStompCnt++;
+          stagePts += PLOW_BONUS; stageStompPts += PLOW_BONUS;
           pop(f.x + 6, f.y - 4, `+${PLOW_BONUS}`, "#ff7eb6");
           burst(f.x + 6, f.y + 6, 8, "#ff7eb6", 2.0);
           SFX.stomp();
@@ -1377,9 +1402,9 @@ function outRun(args) {
     for (const h of hearts) {
       if (h.got || h.miss) continue;
       if (Math.abs(h.x - (p.x + p.w / 2)) < 12 && Math.abs(h.y - (p.y + p.h / 2)) < 13) {
-        h.got = true; combo++;
+        h.got = true; combo++; stageHeartCnt++;
         const gain = HEART_BASE * mult();
-        stagePts += gain;
+        stagePts += gain; stageHeartPts += gain;
         pop(h.x, h.y - 6, `+${gain}`, mult() > 1 ? "#e3b341" : "#f0f6fc");
         burst(h.x, h.y, 3, "#f85149", 1.1);
         SFX.coin();
@@ -1414,10 +1439,14 @@ function outRun(args) {
       for (const c of ["#ff5c8a", "#e3b341", "#3fb950", "#ffffff", "#79c0ff"])
         burst(GOAL * T - 2, GY * T - 20, 8, c, 2.6);
       lastNoHit = !stageDied;
+      if (lastNoHit) noHitCleared++;
       lastClearBonus = CLEAR_BONUS + (lastNoHit ? NOHIT_BONUS : 0);
       banked += stagePts + lastClearBonus;
+      bankedHeartCnt += stageHeartCnt; bankedHeartPts += stageHeartPts;
+      bankedStompCnt += stageStompCnt; bankedStompPts += stageStompPts;
       ringsGot += ringHere;          // 스테이지를 실제로 깼을 때만 확정
-      stagePts = 0; stageDied = 0; ringHere = 0;
+      stagePts = 0; stageHeartCnt = 0; stageHeartPts = 0; stageStompCnt = 0; stageStompPts = 0;
+      stageDied = 0; ringHere = 0;
       cleared++;
       if (stage < STAGES.length - 1) {
         SFX.stageClear();
@@ -1873,13 +1902,34 @@ function outRun(args) {
   document.addEventListener("keydown", kd, true);
   document.addEventListener("keyup", ku, true);
 
-  /* 기록이 있으면 랭킹 등록 폼을 한 번만 띄운다 */
+  /* 기록이 있으면 점수 내역 카드와 랭킹 등록 폼을 한 번만 띄운다 */
   let rankShown = false;
   function offerRank(score) {
     if (rankShown || score < 1) return;
     rankShown = true;
-    const box = appendBlock(L(`기록 <b>${score}점</b>${HARD ? ` <span class="o-red">[HARD]</span>` : ""} — 스테이지 ${cleared}개 클리어`
-      + `${stomps ? ` · 버그 ${stomps}마리` : ""}${deaths ? ` · 넘어짐 ${deaths}회` : ""}`, "o-grn"), true);
+    const hCnt = bankedHeartCnt + stageHeartCnt;
+    const hPts = bankedHeartPts + stageHeartPts;
+    const sCnt = bankedStompCnt + stageStompCnt;
+    const sPts = bankedStompPts + stageStompPts;
+    const rCnt = ringsGot + ringHere;
+    const rPts = rCnt * RING_BONUS;
+    const cPts = cleared * CLEAR_BONUS;
+    const nPts = noHitCleared * NOHIT_BONUS;
+    const rows = [];
+    if (hPts > 0) rows.push([`+ 하트 ${hCnt}개 <small>(연속 배수 포함)</small>`, `+${hPts}점`]);
+    if (sPts > 0) rows.push([`+ 버그 ${sCnt}마리 처치`, `+${sPts}점`]);
+    if (rPts > 0) rows.push([`+ 반지 ${rCnt}개 × ${RING_BONUS}점`, `+${rPts}점`]);
+    if (cPts > 0) rows.push([`+ 스테이지 ${cleared}개 클리어 × ${CLEAR_BONUS}점`, `+${cPts}점`]);
+    if (nPts > 0) rows.push([`+ 무사고 보너스 ${noHitCleared}회 × ${NOHIT_BONUS}점`, `+${nPts}점`]);
+    const foot = deaths
+      ? `넘어짐 ${deaths}회`
+      : (cleared > 0 ? `✨ 전 구간 무사고!` : ``);
+    const card = `<div class="score-card">`
+      + `<div class="sc-head"><span>최종 기록${HARD ? ` <span class="o-red">[HARD]</span>` : ""}</span><b class="o-grn">${score}점</b></div>`
+      + `<div class="sc-rows">${rows.map(([k, v]) => `<div class="sc-row"><span>${k}</span><b>${v}</b></div>`).join("")}</div>`
+      + (foot ? `<div class="sc-foot">${foot}</div>` : "")
+      + `</div>`;
+    const box = appendBlock(L(card), true);
     showRankForm(box, score);
     scrollBottom();
   }
