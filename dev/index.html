@@ -378,7 +378,10 @@ const CONFIG = {
     name: "브라이드 밸리 (캠코양재타워 B1층)",
     addr: "서울특별시 강남구 강남대로 262 캠코양재타워 B1층",
     tel: "02-2058-0406",
+    lat: 37.4851,
+    lng: 127.0343,
     mapQuery: "브라이드밸리 서울특별시 강남구 강남대로 262",           // 지도 앱 검색어
+    naverMapClientId: "", // 네이버 클라우드 플랫폼 Client ID(ncpKeyId) 입력 시 공식 네이버 지도로 전환됩니다
   },
 
   accounts: {
@@ -554,10 +557,10 @@ function outLocation() {
     + L(`<span class="o-cyn">${CONFIG.venue.name}</span>`)
     + L(`${CONFIG.venue.addr}`, "o-dim")
     + L(`Tel. ${CONFIG.venue.tel}`, "o-dim")
-    + L(`<iframe class="map-embed" src="https://maps.google.com/maps?q=${q}&amp;z=16&amp;output=embed&amp;hl=ko" title="${CONFIG.venue.name} 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>`)
+    + L(`<div class="map-wrap" data-naver-map><iframe class="map-embed" src="https://maps.google.com/maps?q=${q}&amp;z=16&amp;output=embed&amp;hl=ko" title="${CONFIG.venue.name} 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>`)
     + L(`<span class="t-btns">
+        <a class="t-btn" style="border-color:var(--grn);color:var(--grn);font-weight:700" target="_blank" rel="noopener" href="https://map.naver.com/p/search/${mapQ}">● 네이버지도</a>
         <a class="t-btn" target="_blank" rel="noopener" href="https://map.kakao.com/link/search/${mapQ}">카카오맵</a>
-        <a class="t-btn" target="_blank" rel="noopener" href="https://map.naver.com/p/search/${mapQ}">네이버지도</a>
         <a class="t-btn" target="_blank" rel="noopener" href="https://apis.openapi.sk.com/tmap/app/routes?appKey=&amp;name=${mapQ}&amp;lon=127.0343&amp;lat=37.4851">티맵</a>
       </span>`)
     + GAP
@@ -1738,7 +1741,38 @@ function execute(raw) {
 
   if (html != null) appendBlock(html);
   startCountdowns();
+  initNaverMaps();
   scrollToEl(echoEl);
+}
+
+let naverSdkPromise = null;
+function initNaverMaps() {
+  const key = CONFIG.venue.naverMapClientId;
+  if (!key) return;
+  const targets = [...screenEl.querySelectorAll("[data-naver-map]:not([data-naver-init])")];
+  if (!targets.length) return;
+  if (!naverSdkPromise) {
+    naverSdkPromise = new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = `https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=${encodeURIComponent(key)}`;
+      s.onload = () => resolve();
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+  naverSdkPromise.then(() => {
+    if (!window.naver || !window.naver.maps) return;
+    targets.forEach((wrap) => {
+      wrap.setAttribute("data-naver-init", "1");
+      wrap.innerHTML = "";
+      const box = document.createElement("div");
+      box.className = "map-embed";
+      wrap.appendChild(box);
+      const pos = new naver.maps.LatLng(CONFIG.venue.lat, CONFIG.venue.lng);
+      const map = new naver.maps.Map(box, { center: pos, zoom: 16 });
+      new naver.maps.Marker({ position: pos, map, title: CONFIG.venue.name });
+    });
+  }).catch(() => {});
 }
 
 /* ---------- 카운트다운 (dday 출력마다 살아있는 숫자) ---------- */

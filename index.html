@@ -336,16 +336,13 @@
         </button>
       </div>
 
-      <!-- 지도 영역 (정적 지도 이미지 또는 깔끔한 약도 플레이스홀더) -->
+      <!-- 지도 영역 -->
       <div class="rounded-2xl overflow-hidden border border-[#E8E2D9] bg-white shadow-sm mb-4">
-        <div id="map-container" class="relative w-full aspect-[16/10] bg-[#F3EFE9] overflow-hidden">
-          <img id="venue-map-img" src="" alt="예식장 약도" class="w-full h-full object-cover block" />
-          <div id="map-coord-badge" class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-sm border border-[#E8E2D9] text-[10.5px] text-[#6E6862]"></div>
-        </div>
+        <div id="map-container" class="relative w-full aspect-[4/3] bg-[#F3EFE9] overflow-hidden"></div>
 
-        <!-- 내비게이션 / 지도 앱 바로가기 버튼 -->
+        <!-- 내비게이션 / 지도 앱 바로가기 버튼 (기본: 네이버 지도) -->
         <div class="grid grid-cols-3 divide-x divide-[#E8E2D9] border-t border-[#E8E2D9] bg-white text-[12.5px] font-medium text-[#2C2A29]">
-          <a id="btn-naver-map" href="#" target="_blank" rel="noopener noreferrer" class="py-3 flex items-center justify-center gap-1.5 hover:bg-[#FAF8F5] transition">
+          <a id="btn-naver-map" href="#" target="_blank" rel="noopener noreferrer" class="py-3 flex items-center justify-center gap-1.5 bg-[#03C75A]/[0.06] font-semibold text-[#1E2A22] hover:bg-[#03C75A]/[0.12] transition">
             <span class="w-2 h-2 rounded-full bg-[#03C75A]"></span>
             <span>네이버 지도</span>
           </a>
@@ -591,6 +588,8 @@
         tel: '02-2058-0406',
         lat: 37.4851,
         lng: 127.0343,
+        mapQuery: '브라이드밸리 서울특별시 강남구 강남대로 262',
+        naverMapClientId: '', // 네이버 클라우드 플랫폼 Client ID(ncpKeyId) 입력 시 공식 네이버 지도로 전환됩니다
         naverMapUrl: 'https://map.naver.com/p/search/%EB%B8%8C%EB%9D%BC%EC%9D%B4%EB%93%9C%EB%B0%B8%EB%A6%AC',
         kakaoMapUrl: 'https://map.kakao.com/link/search/%EB%B8%8C%EB%9D%BC%EC%9D%B4%EB%93%9C%EB%B0%B8%EB%A6%AC',
         tmapUrl: 'https://apis.openapi.sk.com/tmap/app/routes?appKey=&name=%EB%B8%8C%EB%9D%BC%EC%9D%B4%EB%93%9C%EB%B0%B8%EB%A6%AC&lon=127.0343&lat=37.4851'
@@ -864,8 +863,45 @@
       document.getElementById('venue-name-hall').textContent = `${v.name} ${v.hall}`;
       document.getElementById('venue-address').textContent = v.address;
       document.getElementById('venue-tel').textContent = `Tel. ${v.tel}`;
-      document.getElementById('venue-map-img').src = WEDDING_CONFIG.images.map;
-      document.getElementById('map-coord-badge').textContent = `${v.lat.toFixed(4)}, ${v.lng.toFixed(4)}`;
+
+      const mapContainer = document.getElementById('map-container');
+      const renderFallbackMap = () => {
+        const q = encodeURIComponent(v.mapQuery || `${v.name} ${v.address}`);
+        mapContainer.innerHTML = `
+          <iframe
+            src="https://maps.google.com/maps?q=${q}&amp;z=16&amp;output=embed&amp;hl=ko"
+            title="${v.name} 지도"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            class="w-full h-full border-0 block"
+          ></iframe>
+          <a
+            href="${v.naverMapUrl}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="absolute bottom-2.5 right-2.5 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-sm border border-[#03C75A]/40 shadow-sm text-[11px] font-semibold text-[#03A94D] flex items-center gap-1 hover:bg-white transition"
+          >
+            <span class="w-1.5 h-1.5 rounded-full bg-[#03C75A]"></span>
+            <span>네이버 지도에서 보기 ↗</span>
+          </a>
+        `;
+      };
+
+      if (v.naverMapClientId) {
+        mapContainer.innerHTML = `<div id="naver-map-canvas" class="w-full h-full"></div>`;
+        const script = document.createElement('script');
+        script.src = `https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=${encodeURIComponent(v.naverMapClientId)}`;
+        script.onload = () => {
+          if (!window.naver || !window.naver.maps) { renderFallbackMap(); return; }
+          const pos = new naver.maps.LatLng(v.lat, v.lng);
+          const map = new naver.maps.Map('naver-map-canvas', { center: pos, zoom: 16 });
+          new naver.maps.Marker({ position: pos, map, title: v.name });
+        };
+        script.onerror = renderFallbackMap;
+        document.head.appendChild(script);
+      } else {
+        renderFallbackMap();
+      }
 
       document.getElementById('btn-naver-map').href = v.naverMapUrl;
       document.getElementById('btn-kakao-map').href = v.kakaoMapUrl;
