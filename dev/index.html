@@ -477,9 +477,7 @@ function outHelp() {
     ["cd ..", "일반 청첩장으로 돌아가기"],
   ];
   return L(`사용 가능한 명령어`, "o-h")
-    + rows.map(([c, t]) => L(`<span class="cmdrow"><b>${c}</b><span>${t}</span></span>`)).join("")
-    + GAP
-    + L(`입력창에 몇 글자만 쳐보세요 — 아래에 추천 명령이 뜹니다.`, "o-dim");
+    + rows.map(([c, t]) => L(`<span class="cmdrow"><b>${c}</b><span>${t}</span></span>`)).join("");
 }
 
 function outInfo() {
