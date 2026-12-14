@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0" />
-  <title>민준 ♥ 서연 결혼합니다</title>
+  <title>만갑 ♥ 효경 결혼합니다</title>
 
   <!-- =====================================================================
        [카카오톡 / SNS 링크 공유 미리보기 (Open Graph) 설정]
@@ -12,12 +12,12 @@
          '카카오 디벨로퍼스 > 도구 > 공유 디버거'에서 캐시를 초기화하면 됩니다.
   ====================================================================== -->
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="김민준 ♥ 이서연 결혼식에 초대합니다" />
-  <meta property="og:description" content="2027년 5월 15일 토요일 오후 1시 | 더 채플 앳 청담 3층 커티지홀" />
+  <meta property="og:title" content="허만갑 ♥ 배효경 결혼식에 초대합니다" />
+  <meta property="og:description" content="2027년 3월 6일 토요일 오후 12시 30분 | 브라이드 밸리 (캠코양재타워 B1층)" />
   <!-- 대표 이미지: GitHub Pages에 올린 이미지의 절대 URL(https://...)을 입력하세요 -->
-  <meta property="og:image" content="https://username.github.io/wedding/images/og-cover.jpg" />
+  <meta property="og:image" content="https://hkbae0313.github.io/wedding/images/og-cover.jpg" />
   <!-- 청첩장 주소: 본인의 GitHub Pages 주소를 입력하세요 -->
-  <meta property="og:url" content="https://username.github.io/wedding/" />
+  <meta property="og:url" content="https://hkbae0313.github.io/wedding/" />
 
   <!-- 웹 폰트 로드: Noto Serif KR (감성 명조) & Pretendard (깔끔한 본문 고딕) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -532,56 +532,51 @@
     ========================================================================= */
     const WEDDING_CONFIG = {
       groom: {
-        name: '김민준',
-        father: '김성호',
-        mother: '박지영',
-        relation: '장남',
+        name: '허만갑',
+        father: '허동화',
+        mother: '이미화',
+        relation: '아들',
         phone: '010-1234-5678',
         fatherPhone: '010-1111-2222',
         motherPhone: '010-3333-4444'
       },
       bride: {
-        name: '이서연',
-        father: '이정우',
-        mother: '최은미',
-        relation: '장녀',
+        name: '배효경',
+        father: '배광수',
+        mother: '최영아',
+        relation: '딸',
         phone: '010-8765-4321',
         fatherPhone: '010-5555-6666',
         motherPhone: '010-7777-8888'
       },
 
       // 예식 날짜 및 시간 (달력과 D-Day 카운터가 이 값으로 자동 계산됩니다)
-      date: '2027-05-15',
-      time: '13:00',
-      displayDate: '2027년 5월 15일 토요일',
-      displayTime: '오후 1시 00분',
+      date: '2027-03-06',
+      time: '12:30',
+      displayDate: '2027년 3월 6일 토요일',
+      displayTime: '오후 12시 30분',
 
       // 예식장 정보
       venue: {
-        name: '더 채플 앳 청담',
-        hall: '3층 커티지홀',
-        address: '서울특별시 강남구 선릉로 757',
-        tel: '02-421-1121',
-        lat: 37.5226,
-        lng: 127.0416,
-        naverMapUrl: 'https://map.naver.com/p/search/%EB%8D%94%EC%B1%84%ED%94%8C%EC%95%B3%EC%B2%AD%EB%8B%B4',
-        kakaoMapUrl: 'https://map.kakao.com/link/search/%EB%8D%94%EC%B1%84%ED%94%8C%EC%95%B3%EC%B2%AD%EB%8B%B4',
-        tmapUrl: 'https://apis.openapi.sk.com/tmap/app/routes?appKey=&name=%EB%8D%94%EC%B1%84%ED%94%8C%EC%95%B3%EC%B2%AD%EB%8B%B4&lon=127.0416&lat=37.5226'
+        name: '브라이드 밸리',
+        hall: '캠코양재타워 B1층',
+        address: '서울특별시 강남구 강남대로 262 캠코양재타워 B1층',
+        tel: '02-2058-0406',
+        lat: 37.4851,
+        lng: 127.0343,
+        naverMapUrl: 'https://map.naver.com/p/search/%EB%B8%8C%EB%9D%BC%EC%9D%B4%EB%93%9C%EB%B0%B8%EB%A6%AC',
+        kakaoMapUrl: 'https://map.kakao.com/link/search/%EB%B8%8C%EB%9D%BC%EC%9D%B4%EB%93%9C%EB%B0%B8%EB%A6%AC',
+        tmapUrl: 'https://apis.openapi.sk.com/tmap/app/routes?appKey=&name=%EB%B8%8C%EB%9D%BC%EC%9D%B4%EB%93%9C%EB%B0%B8%EB%A6%AC&lon=127.0343&lat=37.4851'
       },
 
       // 교통편 안내
       transit: {
         subway: [
-          '수인분당선 압구정로데오역 5번 출구 도보 10분',
-          '7호선 강남구청역 3-1번 출구 도보 12분 (셔틀버스 수시 운행)'
+          '3호선·신분당선 양재역 3번 출구에서 도보 2분 거리에 위치'
         ],
-        bus: [
-          '간선버스: 145, 301, 472 (영동고등학교 앞 하차)',
-          '지선버스: 4412, 4318 (청담동 성당 앞 하차)'
-        ],
+        bus: [],
         parking: [
-          '건물 내 지하주차장 이용 가능 (하객 2시간 무료 주차)',
-          '주차 공간이 혼잡할 수 있으니 대중교통 이용을 권장합니다.'
+          '도곡동 캠코 양재타워 주차장 | 인포데스크에서 차량번호 등록 (무료주차 2시간)'
         ]
       },
 
@@ -589,36 +584,34 @@
       greeting: {
         title: '소중한 분들을 초대합니다',
         lines: [
-          '서로가 마주보며 다져온 다정한 계절들,',
-          '이제는 같은 곳을 바라보며',
-          '함께 걸어가려 합니다.',
+          '서로를 바라보며 함께한 두 사람이',
+          '이제 부부라는 이름으로',
+          '새로운 시작을 하려 합니다.',
           '',
-          '저희 두 사람이 사랑의 이름으로',
-          '하나 되는 뜻깊은 날,',
-          '귀한 걸음으로 축복해 주시면',
-          '더없는 기쁨으로 간직하겠습니다.'
+          '저희의 첫걸음에 함께하시어',
+          '따뜻한 축복을 더해 주시면 감사하겠습니다.'
         ]
       },
 
       // 계좌번호 안내
       accounts: {
         groomSide: [
-          { role: '신랑', bank: '카카오뱅크', number: '3333-01-2345678', holder: '김민준' },
-          { role: '신랑 아버지', bank: '국민은행', number: '123401-04-567890', holder: '김성호' },
-          { role: '신랑 어머니', bank: '신한은행', number: '110-123-456789', holder: '박지영' }
+          { role: '신랑', bank: '카카오뱅크', number: '3333-01-2345678', holder: '허만갑' },
+          { role: '신랑 아버지', bank: '국민은행', number: '123401-04-567890', holder: '허동화' },
+          { role: '신랑 어머니', bank: '신한은행', number: '110-123-456789', holder: '이미화' }
         ],
         brideSide: [
-          { role: '신부', bank: '토스뱅크', number: '1000-1234-5678', holder: '이서연' },
-          { role: '신부 아버지', bank: '우리은행', number: '1002-123-456789', holder: '이정우' },
-          { role: '신부 어머니', bank: '하나은행', number: '123-910456-78901', holder: '최은미' }
+          { role: '신부', bank: '토스뱅크', number: '1000-1234-5678', holder: '배효경' },
+          { role: '신부 아버지', bank: '우리은행', number: '1002-123-456789', holder: '배광수' },
+          { role: '신부 어머니', bank: '하나은행', number: '123-910456-78901', holder: '최영아' }
         ]
       },
 
       // 이미지 경로 설정
       // GitHub 저장소에 images 폴더를 만들고 './images/main.webp' 처럼 교체하세요.
       images: {
-        main: createPlaceholderSvg('MINJUN & SEOYEON', 'images/main.webp 로 교체해 주세요', '#EDE7DD', '#8B735B', 'portrait'),
-        map: createPlaceholderSvg('VENUE MAP', '예식장 약도 이미지 (images/map.webp)', '#EFECE6', '#7A6855', 'map'),
+        main: createPlaceholderSvg('MANGAP & HYOKYUNG', 'images/main.webp 로 교체해 주세요', '#EDE7DD', '#8B735B', 'portrait'),
+        map: createPlaceholderSvg('BRIDE VALLEY', '서울 강남구 강남대로 262 캠코양재타워 B1층', '#EFECE6', '#7A6855', 'map'),
         gallery: [
           { src: createPlaceholderSvg('01', 'images/gallery-01.webp', '#F0EAE1'), caption: '따스한 봄날의 기록' },
           { src: createPlaceholderSvg('02', 'images/gallery-02.webp', '#EAE4DA'), caption: '함께 웃던 오후' },
@@ -815,7 +808,7 @@
         { title: '지하철 안내', items: WEDDING_CONFIG.transit.subway },
         { title: '버스 안내', items: WEDDING_CONFIG.transit.bus },
         { title: '주차 안내', items: WEDDING_CONFIG.transit.parking }
-      ];
+      ].filter((sec) => sec.items && sec.items.length > 0);
 
       document.getElementById('transit-info').innerHTML = transitSections
         .map((sec) => `
