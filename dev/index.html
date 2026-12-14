@@ -249,9 +249,16 @@
     padding: calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));
     touch-action: none; user-select: none;
   }
+  .run-close {
+    position: absolute; top: calc(14px + env(safe-area-inset-top)); right: 14px; z-index: 2;
+    font-family: inherit; font-size: 12px; cursor: pointer;
+    color: var(--txt); background: var(--card); border: 1px solid var(--line);
+    padding: 7px 12px; border-radius: 999px;
+    touch-action: manipulation; user-select: none;
+  }
+  .run-close:active { background: #1c2431; border-color: var(--cyn); }
   .run-title { font-size: 13px; color: var(--grn); letter-spacing: 1px; }
-  .run-sub { font-size: 11.5px; color: var(--dim); text-align: center; line-height: 1.65; word-break: keep-all; }
-  .run-modal .run-cv { width: 100%; max-width: 420px; max-height: 52vh; }
+  .run-modal .run-cv { width: 100%; max-width: 420px; max-height: 50vh; }
 
   .run-cv {
     width: 100%; max-width: 320px; display: block; margin: 0 auto;
@@ -259,14 +266,16 @@
     background: #070c13; border: 1px solid var(--line); border-radius: 6px;
     touch-action: manipulation; user-select: none; cursor: pointer;
   }
-  .run-hud { font-size: 12.5px; color: var(--dim); margin-top: 6px; text-align: center; line-height: 1.65; word-break: keep-all; }
-  .run-pad { display: flex; gap: 8px; margin-top: 8px; justify-content: center; }
-  .run-pad button {
-    font-family: inherit; font-size: 14px; cursor: pointer; padding: 11px 16px;
-    background: var(--card); color: var(--txt); border: 1px solid var(--line); border-radius: 8px;
-    touch-action: manipulation; user-select: none;
+  .run-hud { font-size: 12.5px; color: var(--dim); margin-top: 4px; text-align: center; line-height: 1.65; word-break: keep-all; }
+  .run-guide {
+    width: 100%; max-width: 420px; margin-top: 4px;
+    background: rgba(22, 27, 34, .82); border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px 12px; font-size: 11.5px; color: var(--dim); line-height: 1.7;
+    text-align: left; word-break: keep-all;
   }
-  .run-pad button.jump { flex: 1; max-width: 232px; color: var(--grn); font-weight: 700; }
+  .run-guide b { color: var(--txt); font-weight: 700; }
+  .run-guide .rg-ctrl { padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px dashed var(--line); }
+  .run-guide .rg-list { display: flex; flex-direction: column; gap: 2px; }
 
   /* ---------- 랭킹 ---------- */
   .rank-form {
@@ -1123,15 +1132,20 @@ function outRun(args) {
   modal.setAttribute("role", "dialog");
   modal.setAttribute("aria-label", "RUN TO HYOKYOUNG 게임");
   modal.innerHTML = `
+    <button type="button" class="run-close" data-k="q" aria-label="게임 나가기">✕ 나가기</button>
     <div class="run-title">RUN TO HYOKYOUNG${HARD ? " · HARD" : ""}</div>
     <canvas class="run-cv" width="${W}" height="${H}" role="img"
             aria-label="달리기 게임 화면. 화면을 탭하거나 스페이스바로 점프하고, Q 를 누르면 종료합니다."></canvas>
     <div class="run-hud"></div>
-    <span class="run-pad">
-      <button class="jump" data-k="j">▲ 점프 (화면 아무 곳이나 탭)</button>
-      <button data-k="q">✕</button>
-    </span>
-    <div class="run-sub">♥ ${COMBO_STEP}개 연속마다 배수 ↑ · 흘리면 조금 내려감<br>넘어지면 초기화 · 종료 Q</div>`;
+    <div class="run-guide">
+      <div class="rg-ctrl"><b class="o-grn">조작</b> 화면 아무 곳이나 탭 · 스페이스바 점프 <span class="o-dim">(길게 누르면 더 높이)</span></div>
+      <div class="rg-list">
+        <div><span class="o-red">♥</span> <b>하트</b> ${COMBO_STEP}개 연속마다 배수 ↑ · 넘어지면 초기화</div>
+        <div><span>👾</span> <b>버그</b> 위에서 밟으면 +${STOMP_BASE}점 · 부딪히면 처음부터</div>
+        <div><span class="o-ylw">💍</span> <b>반지</b> 숨겨진 보너스 +${RING_BONUS}점</div>
+        <div><span>💐</span> <b>부케</b> 잠시 무적 · 버그 돌파 (낭떠러지 조심!)</div>
+      </div>
+    </div>`;
   document.body.appendChild(modal);
   const prevOverflow = document.body.style.overflow;
   document.body.style.overflow = "hidden";
