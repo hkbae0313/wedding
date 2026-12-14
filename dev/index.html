@@ -470,7 +470,7 @@ function outHelp() {
     ["account", "마음 전하실 곳"],
     ["contact", "신랑 · 신부에게 연락"],
     ["share", "청첩장 링크 복사"],
-    ["run", "🏃 예식장까지 달리기"],
+    ["game", "🏃 예식장까지 달리기"],
     ["rank", "🏆 달리기 랭킹 TOP 10"],
     ["theme", "CRT 레트로 테마"],
     ["clear", "화면 지우기"],
@@ -936,14 +936,14 @@ async function rankSubmit(name, score) {
 }
 
 function outRank() {
-  const el = appendBlock(L(`# 🏆 RUN 랭킹 TOP 10`, "o-h") + L(`불러오는 중…`, "o-dim"), true);
+  const el = appendBlock(L(`# 🏆 GAME 랭킹 TOP 10`, "o-h") + L(`불러오는 중…`, "o-dim"), true);
   let myName = "";
   try { myName = localStorage.getItem("rankName") || ""; } catch {}
   rankFetch(10).then(({ list, all, total }) => {
     if (!list.length) {
-      el.innerHTML = L(`# 🏆 RUN 랭킹 TOP 10`, "o-h")
+      el.innerHTML = L(`# 🏆 GAME 랭킹 TOP 10`, "o-h")
         + L(`아직 등록된 기록이 없습니다. 첫 주인공이 되어보세요!`, "o-dim")
-        + L(`<span class="o-cyn">run</span> 으로 게임 시작`, "o-dim");
+        + L(`<span class="o-cyn">game</span> 으로 게임 시작`, "o-dim");
       return;
     }
     const medal = ["🥇", "🥈", "🥉"];
@@ -956,7 +956,7 @@ function outRank() {
           <span class="rk-s">${all[myIdx].score}점</span>
         </span>`)
       : "";
-    el.innerHTML = L(`# 🏆 RUN 랭킹 TOP 10 <span class="o-dim">· 참가자 ${total}명</span>`, "o-h")
+    el.innerHTML = L(`# 🏆 GAME 랭킹 TOP 10 <span class="o-dim">· 참가자 ${total}명</span>`, "o-h")
       + list.map((r, i) => L(`<span class="rk${r.name === myName ? " rk-me" : ""}">
           <span class="rk-i">${medal[i] || `${i + 1}.`}</span>
           <span class="rk-n">${esc(r.name)}</span>
@@ -964,12 +964,12 @@ function outRank() {
         </span>`)).join("")
       + (mine ? L(`<span class="o-dim">⋯</span>`) + mine : "")
       + GAP
-      + L(`<span class="o-cyn">run</span> 으로 도전해 보세요!`, "o-dim");
+      + L(`<span class="o-cyn">game</span> 으로 도전해 보세요!`, "o-dim");
     el.querySelectorAll(".tl").forEach((n, i) => n.style.setProperty("--i", i));
     scrollBottom();
   }).catch((e) => {
     const denied = e && (e.status === 403 || e.status === 401);
-    el.innerHTML = L(`# 🏆 RUN 랭킹`, "o-h")
+    el.innerHTML = L(`# 🏆 GAME 랭킹`, "o-h")
       + L(denied ? `랭킹 서버 설정이 아직 준비되지 않았습니다.` : `랭킹 서버에 연결하지 못했습니다.`, "o-red")
       + L(denied ? `잠시 후 다시 시도해 주세요. <span class="o-dim">(관리자: firestore.rules 게시 필요)</span>`
                  : `네트워크 상태를 확인하고 다시 시도해 주세요.`, "o-dim");
@@ -1051,8 +1051,8 @@ function outRun(args) {
      3타일부터는 눌러야 하고, 4타일은 눌러도 아슬아슬하다.
      하트는 일부러 "가지러 가야 하는" 자리에 둔다 — 살아서 지나가기만 하면 절반쯤 놓친다. */
   const STAGES = [
-    { // 1. 첫 걸음
-      name: "첫 걸음", lw: 124, goal: 116,
+    { // 1. 첫 만남 (git init)
+      name: "첫 만남 (git init)", lw: 124, goal: 116,
       gaps: [[18, 2], [34, 2], [52, 3], [70, 3], [88, 3], [104, 2]],
       blocks: [[44, 8, 4], [80, 7, 3]],
       bugs: [26, 42, 60, 76, 96, 110],
@@ -1064,8 +1064,8 @@ function outRun(args) {
       rings: [[46, 7]],
       powers: [[56, 9]],
     },
-    { // 2. 함께 걸은 길
-      name: "함께 걸은 길", lw: 140, goal: 132,
+    { // 2. 프러포즈 (PR Approved)
+      name: "프러포즈 (PR Approved)", lw: 140, goal: 132,
       gaps: [[16, 3], [32, 3], [50, 4], [68, 3], [86, 4], [104, 3], [120, 4]],
       blocks: [[42, 8, 4], [78, 7, 3], [96, 8, 3]],
       bugs: [24, 40, 46, 62, 76, 94, 112, 128],
@@ -1078,8 +1078,8 @@ function outRun(args) {
       rings: [[44, 7]],
       powers: [[56, 9]],
     },
-    { // 3. 마지막 언덕
-      name: "마지막 언덕", lw: 148, goal: 140,
+    { // 3. 브라이드 밸리 (v1.0 배포)
+      name: "브라이드 밸리 (v1.0 배포)", lw: 148, goal: 140,
       gaps: [[14, 3], [28, 4], [44, 3], [58, 4], [74, 3], [88, 4], [104, 3], [118, 4], [132, 3]],
       blocks: [[22, 7, 3], [38, 8, 3], [68, 7, 3], [98, 8, 3], [126, 7, 3]],
       bugs: [20, 34, 50, 52, 66, 80, 82, 96, 110, 124, 138],
@@ -1110,9 +1110,9 @@ function outRun(args) {
   loadStage(0);
 
   const logEl = appendBlock(
-    L(`RUN TO THE ALTAR <span class="o-dim">— 전 ${STAGES.length}스테이지 · 탭해서 점프!</span>`)
+    L(`RUN TO HYOKYOUNG <span class="o-dim">— 전 ${STAGES.length}스테이지 · 탭해서 점프!</span>`)
     + (EASY ? L(`<span class="o-ylw">쉬움 모드</span> <span class="o-dim">— 낭떠러지가 좁고 속도도 그대로입니다. 랭킹에는 올라가지 않아요.</span>`)
-            : L(`<span class="o-dim">어려우면 <span class="o-cyn">run easy</span> 로 다시 시작해 보세요.</span>`))
+            : L(`<span class="o-dim">어려우면 <span class="o-cyn">game easy</span> 로 다시 시작해 보세요.</span>`))
     + L(`<span class="o-dim">♥ ${HEART_BASE}점 · ${COMBO_STEP}개 연속마다 배수 ↑ (최대 ×${COMBO_MAX})</span>`)
     + L(`<span class="o-dim">버그 밟기 ${STOMP_BASE}점 · 클리어 ${CLEAR_BONUS}점 · 무사고 ${NOHIT_BONUS}점</span>`)
     + L(`<span class="o-dim">💐 부케를 먹으면 잠깐 무적 — 버그에 닿아도 안 넘어져요 (낭떠러지는 조심!)</span>`), true);
@@ -1121,9 +1121,9 @@ function outRun(args) {
   const modal = document.createElement("div");
   modal.className = "run-modal";
   modal.setAttribute("role", "dialog");
-  modal.setAttribute("aria-label", "RUN TO THE ALTAR 게임");
+  modal.setAttribute("aria-label", "RUN TO HYOKYOUNG 게임");
   modal.innerHTML = `
-    <div class="run-title">RUN TO THE ALTAR</div>
+    <div class="run-title">RUN TO HYOKYOUNG</div>
     <canvas class="run-cv" width="${W}" height="${H}" role="img"
             aria-label="달리기 게임 화면. 화면을 탭하거나 스페이스바로 점프하고, Q 를 누르면 종료합니다."></canvas>
     <div class="run-hud"></div>
@@ -1232,7 +1232,14 @@ function outRun(args) {
       if (q.life <= 0) parts.splice(i, 1);
     }
     if (ready > 0) { ready--; return; }
-    if (won) return;
+    if (won) {
+      if (allDone && !reduceMotion && tick % 14 === 0) {
+        const cols = ["#ff5c8a", "#ff9ccb", "#e3b341", "#3fb950", "#79c0ff", "#ffffff"];
+        burst(GOAL * T - 6 + (Math.random() - .5) * 44, GY * T - 26 - Math.random() * 26,
+              6, cols[Math.floor(Math.random() * cols.length)], 2.2);
+      }
+      return;
+    }
     if (dead) { p.vy = Math.min(p.vy + G, 11); p.y += p.vy; return; }
 
     if (star > 0) {
@@ -1311,7 +1318,7 @@ function outRun(args) {
       if (q.got) continue;
       if (Math.abs(q.x - (p.x + p.w / 2)) < 13 && Math.abs(q.y - (p.y + p.h / 2)) < 14) {
         q.got = true; star = POWER_FRAMES;
-        pop(q.x, q.y - 8, "무적!", "#ff7eb6");
+        pop(q.x, q.y - 8, "사랑의 힘! 💐", "#ff7eb6");
         burst(q.x, q.y, 16, "#ff7eb6", 2.4);
         SFX.power();
       }
@@ -1320,26 +1327,26 @@ function outRun(args) {
       if (r.got) continue;
       if (Math.abs(r.x - (p.x + p.w / 2)) < 13 && Math.abs(r.y - (p.y + p.h / 2)) < 14) {
         r.got = true; ringHere = 1; stagePts += RING_BONUS;
-        pop(r.x, r.y - 8, `💍 +${RING_BONUS}`, "#e3b341");
+        pop(r.x, r.y - 8, "💍 프로포즈 반지!", "#e3b341");
         burst(r.x, r.y, 14, "#e3b341", 2.2);
         SFX.stageClear();
       }
     }
     if (!dead && p.x + p.w > GOAL * T) {
       won = 1;
-      for (const c of ["#f85149", "#e3b341", "#3fb950", "#ffffff", "#79c0ff"])
-        burst(p.x + p.w / 2, p.y, 7, c, 2.6);
+      for (const c of ["#ff5c8a", "#e3b341", "#3fb950", "#ffffff", "#79c0ff"])
+        burst(GOAL * T - 2, GY * T - 20, 8, c, 2.6);
       banked += stagePts + CLEAR_BONUS + (stageDied ? 0 : NOHIT_BONUS);
       ringsGot += ringHere;          // 스테이지를 실제로 깼을 때만 확정
       stagePts = 0; stageDied = 0; ringHere = 0;
       cleared++;
       if (stage < STAGES.length - 1) {
         SFX.stageClear();
-        setTimeout(() => { if (alive() && !allDone) { stage++; loadStage(stage); reset(); startReady(150); stageDied = 0; won = 0; } }, 1700);
+        setTimeout(() => { if (alive() && !allDone) { stage++; loadStage(stage); reset(); startReady(150); stageDied = 0; won = 0; } }, 1800);
       } else {
         allDone = true;
         SFX.allClear();
-        setTimeout(() => { if (alive()) stop(true); }, 2600);   // 팡파르 후 결과 화면으로
+        setTimeout(() => { if (alive()) stop(true); }, 3800);   // 엔딩 축하 화면 후 결과로
         const sc = banked;
         if (sc > best) { best = sc; try { localStorage.setItem(BEST_KEY, best); } catch {} }
         offerRank(sc);
@@ -1351,10 +1358,47 @@ function outRun(args) {
   // ---------- 그리기 ----------
   const px = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
 
+  function drawLabel(x, y, txt, col) {
+    ctx.font = 'bold 8px "Nanum Gothic Coding", ui-monospace, sans-serif';
+    ctx.textAlign = "center";
+    ctx.fillStyle = "rgba(1,4,9,.85)";
+    ctx.fillText(txt, Math.round(x) + 1, Math.round(y) + 1);
+    ctx.fillStyle = col;
+    ctx.fillText(txt, Math.round(x), Math.round(y));
+  }
+
+  function drawBigHeart(cx, cy) {
+    const x = Math.round(cx), y = Math.round(cy);
+    const c = "#ff5c8a", hi = "#ffd6e5";
+    px(x - 5, y - 3, 4, 2, c); px(x + 1, y - 3, 4, 2, c);
+    px(x - 6, y - 1, 12, 3, c);
+    px(x - 5, y + 2, 10, 2, c);
+    px(x - 3, y + 4, 6, 2, c);
+    px(x - 1, y + 6, 2, 1, c);
+    px(x - 4, y - 2, 2, 1, hi);
+  }
+
+  function drawSpeechBubble(cx, cy, tailX, txt) {
+    const bw = 60, bh = 15;
+    const x = Math.round(Math.min(W - bw - 4, Math.max(4, cx - bw / 2)));
+    const y = Math.round(cy);
+    const tx = Math.round(Math.min(x + bw - 8, Math.max(x + 8, tailX)));
+    px(x, y, bw, bh, "rgba(13,17,23,.92)");
+    px(x, y, bw, 1, "#ff7eb6"); px(x, y + bh - 1, bw, 1, "#ff7eb6");
+    px(x, y, 1, bh, "#ff7eb6"); px(x + bw - 1, y, 1, bh, "#ff7eb6");
+    px(tx - 2, y + bh, 5, 1, "#ff7eb6");
+    px(tx - 1, y + bh + 1, 3, 1, "#ff7eb6");
+    px(tx, y + bh + 2, 1, 1, "#ff7eb6");
+    ctx.font = 'bold 8px "Nanum Gothic Coding", ui-monospace, sans-serif';
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#ffe4f0";
+    ctx.fillText(txt, x + bw / 2, y + 10.5);
+  }
+
   function drawGroom(x, y) {
-    const run = p.on ? Math.floor(tick / 5) % 2 : 0;
+    const run = (!won && p.on) ? Math.floor(tick / 5) % 2 : 0;
     // 무적이면 옷 색이 계속 바뀌고, 끝나기 1초 전부터는 깜빡여서 곧 풀린다고 알려준다
-    const glow = star > 0 && !(star < 60 && Math.floor(tick / 4) % 2);
+    const glow = !won && star > 0 && !(star < 60 && Math.floor(tick / 4) % 2);
     const sc = glow ? STAR_COLS[Math.floor(tick / 3) % STAR_COLS.length] : null;
     if (glow) { ctx.globalAlpha = .28; px(x - 2, y - 2, 15, 18, sc); ctx.globalAlpha = 1; }
     px(x + 2, y, 7, 4, "#2b2118");
@@ -1363,8 +1407,9 @@ function outRun(args) {
     px(x + 1, y + 7, 9, 6, sc || "#20262e");
     px(x + 4, y + 7, 3, 5, "#eef2f7");
     px(x + 5, y + 7, 1, 4, glow ? "#ffffff" : "#c0392b");
-    if (p.on) { px(x + 1 + run * 2, y + 13, 3, 2, "#15181d"); px(x + 7 - run * 2, y + 13, 3, 2, "#15181d"); }
+    if (won || p.on) { px(x + 1 + run * 2, y + 13, 3, 2, "#15181d"); px(x + 7 - run * 2, y + 13, 3, 2, "#15181d"); }
     else { px(x, y + 12, 3, 2, "#15181d"); px(x + 8, y + 12, 3, 2, "#15181d"); }
+    drawLabel(x + 5.5, y - 4, "만갑", "#f0f6fc");
   }
   function drawBride(x, y) {
     const s = Math.sin(tick / 22) * 1.2;
@@ -1374,6 +1419,7 @@ function outRun(args) {
     px(x + 4, y + 3 + s, 2, 2, "#1b1b1b"); px(x + 8, y + 3 + s, 2, 2, "#1b1b1b");
     px(x + 2, y + 6 + s, 10, 5, "#ffffff");
     px(x, y + 10 + s, 14, 5, "#f4f6fa");
+    drawLabel(x + 7, y - 5 + s, "효경", "#ff9ccb");
   }
   function drawHeart(x, y) {
     const b = Math.sin(tick / 9) > 0 ? 0 : 1;
@@ -1430,7 +1476,7 @@ function outRun(args) {
     for (let i = 0; i < 26; i++) {
       let bx = (i * 137 - cam * 0.3) % (W + 20);
       if (bx < 0) bx += W + 20;
-      px(bx, (i * 53) % 70 + 6, 1, 1, "#8b949e");
+      px(bx, (i * 53) % 70 + 18, 1, 1, "#8b949e");
     }
     // 원경 — 저 멀리 식장. 카메라보다 훨씬 천천히 흘러 거리감을 만든다.
     ctx.globalAlpha = .28;
@@ -1475,6 +1521,13 @@ function outRun(args) {
       px(gx - 6, GY * T - 36, 26, 3, C.gt);
       px(gx - 6, GY * T - 36, 3, 36, C.gt); px(gx + 17, GY * T - 36, 3, 36, C.gt);
       drawBride(gx, GY * T - 15);
+      if (!won && gx < W - 4) {
+        drawSpeechBubble(gx + 7, GY * T - 58 + Math.sin(tick / 14) * 1.5, gx + 7, "빨리 와! ♥");
+      }
+      if (won) {
+        drawGroom(gx - 12, GY * T - 14);
+        drawBigHeart(gx + 1, GY * T - 32 - Math.sin(tick / 7) * 2);
+      }
     }
     for (const q of powers) {
       if (q.got) continue;
@@ -1486,7 +1539,7 @@ function outRun(args) {
       const sx = r.x - cam;
       if (sx > -12 && sx < W + 12) drawRing(sx, r.y);
     }
-    if (!dead || Math.floor(tick / 4) % 2) drawGroom(p.x - cam, p.y);
+    if (!won && (!dead || Math.floor(tick / 4) % 2)) drawGroom(p.x - cam, p.y);
 
     for (const q of parts) {
       const sx = q.x - cam;
@@ -1496,16 +1549,57 @@ function outRun(args) {
     }
     ctx.globalAlpha = 1;
 
-    ctx.font = "bold 9px ui-monospace, monospace";
+    ctx.font = 'bold 9px "Nanum Gothic Coding", ui-monospace, monospace';
     ctx.textAlign = "center";
     for (const q of pops) {
       const sx = q.x - cam;
-      if (sx < -20 || sx > W + 20) continue;
+      if (sx < -30 || sx > W + 30) continue;
       ctx.globalAlpha = Math.max(0, Math.min(1, q.life / 26));
       ctx.fillStyle = q.col;
       ctx.fillText(q.txt, sx, q.y);
     }
     ctx.globalAlpha = 1;
+
+    // 상단 실시간 거리 게이지 (만갑 ━━━●─── 효경 (32m))
+    const prog = won ? 1 : Math.max(0, Math.min(1, (p.x - 2 * T) / ((GOAL - 2) * T)));
+    const remainM = won ? 0 : Math.max(0, Math.round((GOAL * T - p.x) / T));
+    px(0, 0, W, 16, "rgba(1,4,9,.64)");
+    px(0, 15, W, 1, "rgba(48,54,61,.6)");
+    ctx.font = 'bold 8px "Nanum Gothic Coding", ui-monospace, sans-serif';
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#79c0ff";
+    ctx.fillText("만갑", 6, 11);
+    const barX = 32, barW = 200;
+    px(barX, 7, barW, 2, "#30363d");
+    const fillW = Math.round(barW * prog);
+    if (fillW > 0) px(barX, 7, fillW, 2, C.gt);
+    const dotX = barX + fillW;
+    px(dotX - 2, 5, 5, 6, "#ff7eb6");
+    px(dotX - 1, 6, 2, 2, "#ffffff");
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#ff9ccb";
+    ctx.fillText("효경", barX + barW + 7, 11);
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#e3b341";
+    ctx.fillText(`(${remainM}m)`, W - 6, 11);
+
+    // 올클리어 엔딩 배너
+    if (allDone) {
+      const bx = 26, by = 24, bw = W - 52, bh = 64;
+      px(bx, by, bw, bh, "rgba(13,17,23,.9)");
+      px(bx, by, bw, 1, "#ff7eb6"); px(bx, by + bh - 1, bw, 1, "#3fb950");
+      px(bx, by, 1, bh, "#ff7eb6"); px(bx + bw - 1, by, 1, bh, "#3fb950");
+      ctx.textAlign = "center";
+      ctx.font = 'bold 13px "Nanum Gothic Coding", ui-monospace, sans-serif';
+      ctx.fillStyle = "#ff9ccb";
+      ctx.fillText("만갑 ♥ 효경", W / 2, by + 22);
+      ctx.font = 'bold 9.5px "Nanum Gothic Coding", ui-monospace, sans-serif';
+      ctx.fillStyle = "#3fb950";
+      ctx.fillText("드디어 도착! 결혼식에 초대합니다", W / 2, by + 40);
+      ctx.font = '8px "Nanum Gothic Coding", ui-monospace, sans-serif';
+      ctx.fillStyle = "#e3b341";
+      ctx.fillText(`2027.03.06 브라이드 밸리 · ${banked}점`, W / 2, by + 55);
+    }
 
     // 시작 카운트다운
     if (ready > 0) {
@@ -1513,13 +1607,14 @@ function outRun(args) {
       const txt = readyMax > 90 ? (secs > 1 ? String(secs - 1) : "GO!") : "GO!";
       ctx.fillStyle = "rgba(1,4,9,.55)";
       ctx.fillRect(0, 0, W, H);
+      ctx.textAlign = "center";
       ctx.fillStyle = C.gt;
       ctx.font = "bold 26px ui-monospace, monospace";
-      ctx.fillText(txt, W / 2, H / 2 + 6);
+      ctx.fillText(txt, W / 2, H / 2 + 8);
       if (readyMax > 90) {
-        ctx.font = "bold 9px ui-monospace, monospace";
-        ctx.fillStyle = "#8b949e";
-        ctx.fillText(STAGES[stage].name, W / 2, H / 2 - 24);
+        ctx.font = 'bold 9px "Nanum Gothic Coding", ui-monospace, sans-serif';
+        ctx.fillStyle = "#c9d1d9";
+        ctx.fillText(`STAGE ${stage + 1} · ${STAGES[stage].name}`, W / 2, H / 2 - 24);
       }
     }
     ctx.textAlign = "left";
@@ -1528,17 +1623,16 @@ function outRun(args) {
     const m = mult();
     const head = `STAGE ${stage + 1}/${STAGES.length} <span class="o-dim">${STAGES[stage].name}</span>`;
     hud.innerHTML = allDone
-      ? `🎉 전 스테이지 클리어! <b>${banked}점</b>`
+      ? `🎉 만갑 ♥ 효경 드디어 도착! <b>${banked}점</b>`
         + `${ringsGot === STAGES.length ? ` · <span class="o-ylw">💍 반지 전부!</span>` : ringsGot ? ` · 💍 ${ringsGot}/${STAGES.length}` : ""}`
-        + `${deaths ? ` · 넘어진 횟수 ${deaths}` : " · 무사고!"} — 다시: <b>run</b>`
-      : won ? `✅ STAGE ${stage + 1} 클리어! <b>+${CLEAR_BONUS + (stageDied ? 0 : NOHIT_BONUS)}</b>`
+        + `${deaths ? ` · 넘어진 횟수 ${deaths}` : " · 무사고!"} — 다시: <b>game</b>`
+      : won ? `✅ 효경이에게 한 걸음 더 가까이! <b>+${CLEAR_BONUS + (stageDied ? 0 : NOHIT_BONUS)}</b>`
               + `${stageDied ? "" : ` <span class="o-grn">무사고!</span>`} · 다음 스테이지로…`
-      : dead ? `💥 앗! 다시 출발합니다… <span class="o-dim">이 스테이지 점수와 배수는 초기화</span>`
-      : `${head}　♥ ${got}/${hearts.length}　` +
+      : dead ? `💥 앗! 만갑이 넘어졌다… 효경이가 기다려요! <span class="o-dim">점수·배수 초기화</span>`
+      : `${head}　만갑→효경 <b>${remainM}m</b>　♥ ${got}/${hearts.length}　` +
         (m > 1 ? `<span class="o-ylw">×${m}</span>　` : `<span class="o-dim">×1</span>　`) +
         (rings.length ? (rings[0].got ? `<span class="o-ylw">💍</span>　` : `<span class="o-dim">💍</span>　`) : "") +
-        (star > 0 ? `<span class="o-ylw">💐 무적 ${Math.ceil(star / 60)}s</span>　` : "") +
-        `${Math.min(100, Math.round(p.x / (GOAL * T) * 100))}%　` +
+        (star > 0 ? `<span class="o-ylw">💐 사랑의 힘 ${Math.ceil(star / 60)}s</span>　` : "") +
         `<b>${totalScore()}점</b>` + (best ? ` <span class="o-dim">최고 ${best}</span>` : "");
   }
 
@@ -1601,7 +1695,7 @@ function outRun(args) {
     rankShown = true;
     if (EASY) {
       appendBlock(L(`쉬움 모드 기록 <b>${score}점</b> <span class="o-dim">— 랭킹에는 올라가지 않습니다.</span>`, "o-ylw")
-        + L(`<span class="o-cyn">run</span> 으로 정식 도전!`, "o-dim"), true);
+        + L(`<span class="o-cyn">game</span> 으로 정식 도전!`, "o-dim"), true);
       scrollBottom();
       return;
     }
@@ -1654,13 +1748,13 @@ const COMMANDS = {
   exit: outExit, logout: outExit,
   "./dday.sh": outDday,
   matrix: outMatrix, neo: outMatrix,
-  run: outRun, mario: outRun, jump: outRun,
+  game: outRun, run: outRun, mario: outRun, jump: outRun,
   rank: outRank, ranking: outRank, top: outRank,
 };
 /* Tab 자동완성 후보 — 인자까지 포함한 전체 명령 문자열 */
 const COMPLETIONS = [...new Set(Object.keys(COMMANDS).concat([
   "clear", "cat", "cd ..", "sudo marry", "git log", "npm test",
-  "run easy", "theme amber", "theme green", "theme default",
+  "game easy", "theme amber", "theme green", "theme default",
 ]))].sort();
 
 const CAT_FILES = {
@@ -1797,7 +1891,7 @@ function startCountdowns() {
    입력 / 칩 / 자동완성 / 히스토리
 =================================================================== */
 const CHIP_LIST = [
-  ["❓", "help"], ["📖", "info"], ["🏃", "run"], ["🏆", "rank"], ["📅", "dday"], ["📷", "gallery"],
+  ["❓", "help"], ["📖", "info"], ["🏃", "game"], ["🏆", "rank"], ["📅", "dday"], ["📷", "gallery"],
   ["📍", "location"], ["💌", "account"], ["📞", "contact"], ["🔗", "share"], ["💍", "cd .."],
 ];
 /* 칩 = 모바일용 자동완성.
