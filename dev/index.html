@@ -1158,10 +1158,10 @@ function outRun(args) {
     <div class="run-title">RUN TO HYOKYOUNG${HARD ? " · HARD" : ""}</div>
     <div class="run-stage"></div>
     <canvas class="run-cv" width="${W}" height="${H}" role="img"
-            aria-label="달리기 게임 화면. 화면을 탭하거나 스페이스바로 점프하고, Q 를 누르면 종료합니다."></canvas>
+            aria-label="달리기 게임 화면. 화면을 탭해서 점프하고, 나가기 버튼으로 종료합니다."></canvas>
     <div class="run-hud"></div>
     <div class="run-guide">
-      <div class="rg-ctrl"><b class="o-grn">조작</b> 화면 아무 곳이나 탭 · 스페이스바 점프<br><span class="o-dim">(길게 누르면 더 높이)</span></div>
+      <div class="rg-ctrl"><b class="o-grn">조작</b> 화면 아무 곳이나 탭 <span class="o-dim">(길게 누르면 더 높이)</span></div>
       <div class="rg-list">
         <div><canvas class="rg-ico" data-ico="heart" width="16" height="16" aria-hidden="true"></canvas><span><b>하트</b> ${COMBO_STEP}개 연속마다 배수 ↑ · 넘어지면 초기화</span></div>
         <div><canvas class="rg-ico" data-ico="bug" width="16" height="16" aria-hidden="true"></canvas><span><b>버그</b> 위에서 밟으면 +${STOMP_BASE}점 · 부딪히면 처음부터</span></div>
@@ -1731,7 +1731,7 @@ function outRun(args) {
       ctx.fillText("▶ 시작하기", W / 2, sy + 18);
       ctx.font = '8px "Nanum Gothic Coding", ui-monospace, sans-serif';
       ctx.fillStyle = "#8b949e";
-      ctx.fillText("화면을 탭하거나 Space를 누르세요", W / 2, sy + 42);
+      ctx.fillText("화면을 탭해서 시작하세요", W / 2, sy + 42);
     } else if (ready > 0) {
       const secs = Math.ceil(ready / 60);
       const txt = readyMax > 90 ? (secs > 1 ? String(secs - 1) : "GO!") : "GO!";
@@ -1762,13 +1762,13 @@ function outRun(args) {
     const got = curHearts();
     const m = mult();
     hud.innerHTML = waitingStart
-      ? `아래 설명을 확인한 뒤<br><span class="o-grn">화면을 탭(또는 Space)해서 시작하세요 ▶</span>`
+      ? `아래 설명을 확인한 뒤<br><span class="o-grn">화면을 탭해서 시작하세요 ▶</span>`
       : allDone
       ? `🎉 만갑 ♥ 효경 드디어 도착! <b>${banked}점</b>`
         + `${ringsGot === STAGES.length ? ` · <span class="o-ylw">💍 반지 전부!</span>` : ringsGot ? ` · 💍 ${ringsGot}/${STAGES.length}` : ""}`
-        + `${deaths ? ` · 넘어짐 ${deaths}회` : " · 무사고!"}<br><span class="o-cyn">화면을 탭(또는 Space)해서 결과 보기 ▶</span>`
-      : won ? `✅ 효경이에게 한 걸음 더 가까이! <b>+${lastClearBonus}</b>${lastNoHit ? ` <span class="o-grn">무사고!</span>` : ""}<br><span class="o-cyn">화면을 탭(또는 Space)해서 다음 스테이지로 ▶</span>`
-      : dead ? `💥 앗! 만갑이가 넘어졌다… 효경이가 기다려요!<br><span class="o-cyn">화면을 탭(또는 Space)해서 다시 도전 ▶</span>`
+        + `${deaths ? ` · 넘어짐 ${deaths}회` : " · 무사고!"}<br><span class="o-cyn">화면을 탭해서 결과 보기 ▶</span>`
+      : won ? `✅ 효경이에게 한 걸음 더 가까이! <b>+${lastClearBonus}</b>${lastNoHit ? ` <span class="o-grn">무사고!</span>` : ""}<br><span class="o-cyn">화면을 탭해서 다음 스테이지로 ▶</span>`
+      : dead ? `💥 앗! 만갑이가 넘어졌다… 효경이가 기다려요!<br><span class="o-cyn">화면을 탭해서 다시 도전 ▶</span>`
       : `만갑→효경 <b>${remainM}m</b>　♥ ${got}/${hearts.length}　` +
         (m > 1 ? `<span class="o-ylw">×${m}</span>　` : `<span class="o-dim">×1</span>　`) +
         (rings.length ? (rings[0].got ? `<span class="o-ylw">💍</span>` : `<span class="o-dim">💍</span>`) : "") +
