@@ -1171,7 +1171,7 @@ function outRun(args) {
 
   let hearts, foes, p, cam, dead, won, tick = 0, deaths = 0, best = 0;
   let banked = 0, cleared = 0, allDone = false;   // 이전 스테이지에서 확정된 점수
-  let canContinue = false, lastClearBonus = 0, lastNoHit = false;
+  let canContinue = false, canRetry = false, lastClearBonus = 0, lastNoHit = false;
   let combo = 0, chain = 0, stagePts = 0, stageDied = 0, stomps = 0;
   let rings, ringHere = 0, ringsGot = 0;
   let powers, star = 0;        // 무적 남은 프레임
@@ -1238,10 +1238,13 @@ function outRun(args) {
   function die() {
     if (dead || won) return;
     dead = 1; deaths++; stageDied = 1;
+    canRetry = false;
+    holding = false;
     if (!reduceMotion) shake = 16;
     burst(p.x + p.w / 2, p.y + p.h / 2, 12, "#f85149", 2.0);
     SFX.fail();
-    setTimeout(() => { if (alive() && !won && !allDone) { reset(); startReady(150); } }, 1400);
+    // 점프 연타로 바로 재시작되지 않도록 잠깐만 막았다가 탭 허용
+    setTimeout(() => { if (alive() && dead && !won && !allDone) canRetry = true; }, 550);
   }
 
   function step() {
@@ -1672,7 +1675,7 @@ function outRun(args) {
         + `${ringsGot === STAGES.length ? ` · <span class="o-ylw">💍 반지 전부!</span>` : ringsGot ? ` · 💍 ${ringsGot}/${STAGES.length}` : ""}`
         + `${deaths ? ` · 넘어짐 ${deaths}회` : " · 무사고!"}<br><span class="o-cyn">화면을 탭(또는 Space)해서 결과 보기 ▶</span>`
       : won ? `✅ 효경이에게 한 걸음 더 가까이! <b>+${lastClearBonus}</b>${lastNoHit ? ` <span class="o-grn">무사고!</span>` : ""}<br><span class="o-cyn">화면을 탭(또는 Space)해서 다음 스테이지로 ▶</span>`
-      : dead ? `💥 앗! 만갑이 넘어졌다… 효경이가 기다려요!<br><span class="o-dim">이 스테이지 점수·배수 초기화</span>`
+      : dead ? `💥 앗! 만갑이 넘어졌다… 효경이가 기다려요!<br><span class="o-cyn">화면을 탭(또는 Space)해서 다시 도전 ▶</span>`
       : `${head} · 만갑→효경 <b>${remainM}m</b><br>` +
         `♥ ${got}/${hearts.length}　` +
         (m > 1 ? `<span class="o-ylw">×${m}</span>　` : `<span class="o-dim">×1</span>　`) +
@@ -1718,11 +1721,18 @@ function outRun(args) {
       won = 0;
     }
   }
+  function retry() {
+    if (!dead || !canRetry) return;
+    canRetry = false;
+    reset();
+    startReady(150);
+  }
   const press = (e) => {
     const q = e.target.closest && e.target.closest('button[data-k="q"]');
     if (q) { e.preventDefault(); stop(true); return; }
     e.preventDefault();
     if (won) { advance(); return; }
+    if (dead) { retry(); return; }
     holding = true;
     jump();
   };
@@ -1749,9 +1759,10 @@ function outRun(args) {
     if (!typing && (e.key === "q" || e.key === "Q")) { e.preventDefault(); stop(true); return; }
     // 명령어를 입력하는 중이면 스페이스는 글자로 넘겨준다 (입력창이 비어 있으면 점프)
     if (typing) return;
-    if (won && (e.key === " " || e.key === "ArrowUp" || e.key === "Spacebar" || e.key === "Enter")) {
+    if ((won || dead) && (e.key === " " || e.key === "ArrowUp" || e.key === "Spacebar" || e.key === "Enter")) {
       e.preventDefault(); e.stopPropagation();
-      advance();
+      if (won) advance();
+      else retry();
       return;
     }
     if (e.key === " " || e.key === "ArrowUp" || e.key === "Spacebar") {
