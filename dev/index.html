@@ -1267,7 +1267,8 @@ function outRun(args) {
     }
   }
   reset();
-  startReady(150);   // 명령을 치자마자 달리지 않도록 — 첫 낭떠러지까지 2초도 안 된다
+  let waitingStart = true, canStart = false;
+  setTimeout(() => { if (alive()) canStart = true; }, 250);
 
   const G = 0.46, JMP = -9.6;             // 모바일에서 넉넉한 점프 타이밍(≈275ms)
   let holding = false;
@@ -1307,6 +1308,7 @@ function outRun(args) {
       const q = parts[i]; q.x += q.vx; q.y += q.vy; q.vy += 0.12; q.life--;
       if (q.life <= 0) parts.splice(i, 1);
     }
+    if (waitingStart) return;
     if (ready > 0) { ready--; return; }
     if (won) {
       if (allDone && !reduceMotion && tick % 14 === 0) {
@@ -1704,8 +1706,33 @@ function outRun(args) {
       }
     }
 
-    // 시작 카운트다운
-    if (ready > 0) {
+    // 시작 대기 화면 (설명을 읽고 사용자가 시작을 누를 때까지 대기)
+    if (waitingStart) {
+      ctx.fillStyle = "rgba(1,4,9,.68)";
+      ctx.fillRect(0, 0, W, H);
+      ctx.textAlign = "center";
+      const bx = 26, by = 30, bw = W - 52, bh = 46;
+      px(bx, by, bw, bh, "rgba(13,17,23,.94)");
+      px(bx, by, bw, 1, C.gt); px(bx, by + bh - 1, bw, 1, C.gt);
+      px(bx, by, 1, bh, C.gt); px(bx + bw - 1, by, 1, bh, C.gt);
+      ctx.font = 'bold 8.5px "Nanum Gothic Coding", ui-monospace, sans-serif';
+      ctx.fillStyle = C.gt;
+      ctx.fillText(`STAGE ${stage + 1} / ${STAGES.length}`, W / 2, by + 17);
+      ctx.font = 'bold 12.5px "Nanum Gothic Coding", ui-monospace, sans-serif';
+      ctx.fillStyle = "#ffe08a";
+      ctx.fillText(STAGES[stage].name, W / 2, by + 35);
+
+      const sx = W / 2 - 64, sy = 96, sw = 128, sh = 28;
+      px(sx, sy, sw, sh, "rgba(63,185,80,.16)");
+      px(sx, sy, sw, 1, C.gt); px(sx, sy + sh - 1, sw, 1, C.gt);
+      px(sx, sy, 1, sh, C.gt); px(sx + sw - 1, sy, 1, sh, C.gt);
+      ctx.font = 'bold 11px "Nanum Gothic Coding", ui-monospace, sans-serif';
+      ctx.fillStyle = Math.floor(tick / 28) % 2 === 0 ? "#ffffff" : C.gt;
+      ctx.fillText("▶ 시작하기", W / 2, sy + 18);
+      ctx.font = '8px "Nanum Gothic Coding", ui-monospace, sans-serif';
+      ctx.fillStyle = "#8b949e";
+      ctx.fillText("화면을 탭하거나 Space를 누르세요", W / 2, sy + 42);
+    } else if (ready > 0) {
       const secs = Math.ceil(ready / 60);
       const txt = readyMax > 90 ? (secs > 1 ? String(secs - 1) : "GO!") : "GO!";
       ctx.fillStyle = "rgba(1,4,9,.65)";
@@ -1734,7 +1761,9 @@ function outRun(args) {
 
     const got = curHearts();
     const m = mult();
-    hud.innerHTML = allDone
+    hud.innerHTML = waitingStart
+      ? `아래 설명을 확인한 뒤<br><span class="o-grn">화면을 탭(또는 Space)해서 시작하세요 ▶</span>`
+      : allDone
       ? `🎉 만갑 ♥ 효경 드디어 도착! <b>${banked}점</b>`
         + `${ringsGot === STAGES.length ? ` · <span class="o-ylw">💍 반지 전부!</span>` : ringsGot ? ` · 💍 ${ringsGot}/${STAGES.length}` : ""}`
         + `${deaths ? ` · 넘어짐 ${deaths}회` : " · 무사고!"}<br><span class="o-cyn">화면을 탭(또는 Space)해서 결과 보기 ▶</span>`
@@ -1785,6 +1814,11 @@ function outRun(args) {
       won = 0;
     }
   }
+  function startGame() {
+    if (!waitingStart || !canStart) return;
+    waitingStart = false;
+    startReady(45);
+  }
   function retry() {
     if (!dead || !canRetry) return;
     canRetry = false;
@@ -1795,6 +1829,7 @@ function outRun(args) {
     const q = e.target.closest && e.target.closest('button[data-k="q"]');
     if (q) { e.preventDefault(); stop(true); return; }
     e.preventDefault();
+    if (waitingStart) { startGame(); return; }
     if (won) { advance(); return; }
     if (dead) { retry(); return; }
     holding = true;
@@ -1823,9 +1858,10 @@ function outRun(args) {
     if (!typing && (e.key === "q" || e.key === "Q")) { e.preventDefault(); stop(true); return; }
     // 명령어를 입력하는 중이면 스페이스는 글자로 넘겨준다 (입력창이 비어 있으면 점프)
     if (typing) return;
-    if ((won || dead) && (e.key === " " || e.key === "ArrowUp" || e.key === "Spacebar" || e.key === "Enter")) {
+    if ((waitingStart || won || dead) && (e.key === " " || e.key === "ArrowUp" || e.key === "Spacebar" || e.key === "Enter")) {
       e.preventDefault(); e.stopPropagation();
-      if (won) advance();
+      if (waitingStart) startGame();
+      else if (won) advance();
       else retry();
       return;
     }
