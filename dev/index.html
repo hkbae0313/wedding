@@ -293,7 +293,13 @@
   }
   .run-guide b { color: var(--txt); font-weight: 700; }
   .run-guide .rg-ctrl { padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px dashed var(--line); }
-  .run-guide .rg-list { display: flex; flex-direction: column; gap: 2px; }
+  .run-guide .rg-list { display: flex; flex-direction: column; gap: 5px; }
+  .run-guide .rg-list > div { display: flex; align-items: center; gap: 7px; }
+  .run-guide .rg-ico {
+    width: 20px; height: 20px; flex: 0 0 auto; display: block;
+    image-rendering: pixelated; background: #070c13;
+    border: 1px solid var(--line); border-radius: 4px;
+  }
 
   /* ---------- 랭킹 ---------- */
   .rank-form {
@@ -1159,15 +1165,49 @@ function outRun(args) {
     <div class="run-guide">
       <div class="rg-ctrl"><b class="o-grn">조작</b> 화면 아무 곳이나 탭 · 스페이스바 점프 <span class="o-dim">(길게 누르면 더 높이)</span></div>
       <div class="rg-list">
-        <div><span class="o-red">♥</span> <b>하트</b> ${COMBO_STEP}개 연속마다 배수 ↑ · 넘어지면 초기화</div>
-        <div><span>👾</span> <b>버그</b> 위에서 밟으면 +${STOMP_BASE}점 · 부딪히면 처음부터</div>
-        <div><span class="o-ylw">💍</span> <b>반지</b> 숨겨진 보너스 +${RING_BONUS}점</div>
-        <div><span>💐</span> <b>부케</b> 잠시 무적 · 버그 돌파 (낭떠러지 조심!)</div>
+        <div><canvas class="rg-ico" data-ico="heart" width="16" height="16" aria-hidden="true"></canvas><span><b>하트</b> ${COMBO_STEP}개 연속마다 배수 ↑ · 넘어지면 초기화</span></div>
+        <div><canvas class="rg-ico" data-ico="bug" width="16" height="16" aria-hidden="true"></canvas><span><b>버그</b> 위에서 밟으면 +${STOMP_BASE}점 · 부딪히면 처음부터</span></div>
+        <div><canvas class="rg-ico" data-ico="ring" width="16" height="16" aria-hidden="true"></canvas><span><b>반지</b> 숨겨진 보너스 +${RING_BONUS}점</span></div>
+        <div><canvas class="rg-ico" data-ico="bouquet" width="16" height="16" aria-hidden="true"></canvas><span><b>부케</b> 잠시 무적 · 버그 돌파 (낭떠러지 조심!)</span></div>
       </div>
     </div>`;
   document.body.appendChild(modal);
   const prevOverflow = document.body.style.overflow;
   document.body.style.overflow = "hidden";
+
+  modal.querySelectorAll(".rg-ico").forEach((ic) => {
+    const g = ic.getContext("2d");
+    g.imageSmoothingEnabled = false;
+    const p2 = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+    const k = ic.dataset.ico;
+    if (k === "heart") {
+      const x = 8, y = 8;
+      p2(x - 3, y - 3, 2, 2, "#f85149"); p2(x + 1, y - 3, 2, 2, "#f85149");
+      p2(x - 4, y - 1, 8, 3, "#f85149");
+      p2(x - 3, y + 2, 6, 1, "#f85149"); p2(x - 1, y + 3, 2, 1, "#f85149");
+    } else if (k === "bug") {
+      const x = 1, y = 2;
+      p2(x + 1, y + 2, 11, 9, "#8b3a3a");
+      p2(x + 3, y + 4, 2, 2, "#ffe08a"); p2(x + 8, y + 4, 2, 2, "#ffe08a");
+      p2(x + 2, y, 2, 2, "#8b3a3a"); p2(x + 9, y, 2, 2, "#8b3a3a");
+      p2(x + 1, y + 11, 3, 2, "#5c2b2b"); p2(x + 9, y + 11, 3, 2, "#5c2b2b");
+    } else if (k === "ring") {
+      const x = 8, y = 9, gd = "#e3b341", w = "#fff8d6";
+      p2(x - 1, y - 6, 2, 2, w);
+      p2(x - 3, y - 3, 2, 1, gd); p2(x + 1, y - 3, 2, 1, gd);
+      p2(x - 4, y - 2, 1, 4, gd); p2(x + 3, y - 2, 1, 4, gd);
+      p2(x - 3, y + 2, 2, 1, gd); p2(x + 1, y + 2, 2, 1, gd);
+    } else if (k === "bouquet") {
+      const x = 8, y = 9, pk = "#ff7eb6", pl = "#ff9ccb", w = "#ffffff", gr = "#3fb950";
+      g.globalAlpha = .2; p2(x - 6, y - 8, 13, 14, pl); g.globalAlpha = 1;
+      p2(x - 3, y - 6, 2, 2, pk); p2(x + 1, y - 6, 2, 2, pk);
+      p2(x - 1, y - 7, 2, 2, w);
+      p2(x - 4, y - 4, 8, 3, pl);
+      p2(x - 2, y - 3, 2, 1, w); p2(x + 1, y - 2, 1, 1, w);
+      p2(x - 1, y - 1, 2, 5, gr);
+      p2(x - 3, y + 1, 2, 1, gr); p2(x + 1, y + 2, 2, 1, gr);
+    }
+  });
 
   const cv = modal.querySelector(".run-cv");
   const ctx = cv.getContext("2d");
