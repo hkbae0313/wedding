@@ -72,17 +72,6 @@
     flex: 1; text-align: center; font-size: 12px; color: var(--dim);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .bgm-btn {
-    position: relative; flex: 0 0 auto;
-    width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line);
-    background: var(--term); color: var(--txt); font-size: 13px; cursor: pointer;
-    display: flex; align-items: center; justify-content: center; line-height: 1;
-  }
-  .bgm-btn.off { opacity: .55; }
-  .bgm-btn.off::after {
-    content: ""; position: absolute; width: 16px; height: 1.5px; background: var(--txt);
-    transform: rotate(-45deg); border-radius: 2px;
-  }
   .back-btn {
     flex: 0 0 auto; font-family: inherit; font-size: 11px; text-decoration: none;
     color: var(--dim); background: var(--term); border: 1px solid var(--line);
@@ -346,14 +335,12 @@
 </style>
 </head>
 <body>
-<audio id="bgm" src="../music/dev.m4a" loop preload="none"></audio>
 
 <div class="term">
   <div class="term-bar">
     <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
     <span class="term-title">guest@wedding: ~ — ssh</span>
     <a class="back-btn" href="../">← 일반 청첩장</a>
-    <button class="bgm-btn off" id="bgmBtn" aria-label="배경음악 켜기/끄기">♪</button>
   </div>
 
   <div id="screen" aria-live="polite"></div>
@@ -479,7 +466,6 @@ function outHelp() {
     ["location", "오시는 길"],
     ["account", "마음 전하실 곳"],
     ["contact", "신랑 · 신부에게 연락"],
-    ["music", "배경음악 재생 · 곡 변경 (3곡)"],
     ["share", "청첩장 링크 복사"],
     ["run", "🏃 예식장까지 달리기 (원버튼 · <b>run easy</b> 쉬움 모드)"],
     ["rank", "🏆 달리기 랭킹 TOP 10"],
@@ -607,60 +593,6 @@ function outContact() {
   return L(`# cat contact.vcf`, "o-h")
     + row("신랑", CONFIG.groom)
     + row("신부", CONFIG.bride);
-}
-
-/* ---------- BGM 플레이리스트 (3곡) ---------- */
-const TRACKS = [
-  { file: "../music/dev.m4a", name: "Canon in D (8bit)", credit: "Pachelbel — Canon in D / Public Domain · 8bit arr." },
-  { file: "../music/dev2.m4a", name: "Bridal Chorus (8bit march)", credit: "Wagner — Bridal Chorus / Public Domain · 8bit arr." },
-  { file: "../music/dev-oneday.m4a", name: "One Day", credit: "자작곡 · 8bit dance / CC0" },
-];
-/* 그린 CRT 모드 전용 히든 트랙 — 테마를 켜면 이 곡으로 바뀐다 */
-const GREEN_TRACK = {
-  file: "../music/dev.m4a",
-  name: "Canon in D (8bit)",
-  credit: "Pachelbel — Canon in D / Public Domain · 8bit arr.",
-};
-let greenOn = false;
-
-/* 달리기 게임 전용 BGM — 게임 중에만 재생하고 끝나면 원래 곡으로 */
-const GAME_TRACK = { file: "../music/dev-journey.m4a", name: "Journey (8bit)" };
-let gameBgmPrev = null;
-
-let trackIdx = 0;
-try {
-  const saved = localStorage.getItem("devTrack");
-  const v = parseInt(saved, 10);
-  // 곡 목록이 바뀌었으므로 이전 버전의 선택은 무시하고 새 곡부터 재생
-  if (localStorage.getItem("devTrackVer") === "3" && v >= 0 && v < TRACKS.length) trackIdx = v;
-  localStorage.setItem("devTrackVer", "3");
-} catch {}
-
-function setTrack(i) {
-  greenOn = false;   // 곡을 직접 고르면 테마 전용곡 해제
-  trackIdx = ((i % TRACKS.length) + TRACKS.length) % TRACKS.length;
-  try { localStorage.setItem("devTrack", trackIdx); } catch {}
-  $("bgm").src = TRACKS[trackIdx].file;
-  toggleBgm(true);
-}
-const nowPlayingMsg = () =>
-  L(`♪ ${TRACKS[trackIdx].name} 재생`, "o-grn") + L(TRACKS[trackIdx].credit, "o-dim");
-
-function outMusic(args = []) {
-  const audio = $("bgm");
-  const a = (args[0] || "").toLowerCase();
-  if (a === "list" || a === "ls") {
-    return L(`# 플레이리스트`, "o-h")
-      + (greenOn ? L(`<span class="o-grn">▶</span> ★ ${GREEN_TRACK.name} <span class="o-dim">— 그린 CRT 모드 전용</span>`) : "")
-      + TRACKS.map((t, i) => L(`${!greenOn && i === trackIdx ? `<span class="o-grn">▶</span>` : `&nbsp;`} ${i + 1}. ${t.name} <span class="o-dim">— ${t.credit}</span>`)).join("")
-      + L(`곡 변경: <span class="o-cyn">music 1·2·3</span> 또는 <span class="o-cyn">music next</span>`, "o-dim");
-  }
-  if (/^[1-9]$/.test(a) && +a <= TRACKS.length) { setTrack(+a - 1); return nowPlayingMsg(); }
-  if (a === "next") { setTrack(trackIdx + 1); return nowPlayingMsg(); }
-  const playing = !audio.paused;
-  toggleBgm(!playing);
-  return (playing ? L(`⏸ 배경음악을 정지했습니다.`, "o-ylw") : nowPlayingMsg())
-    + L(`곡 목록: <span class="o-cyn">music list</span>`, "o-dim");
 }
 
 function outShare() {
@@ -1628,7 +1560,6 @@ function outRun(args) {
     raf = requestAnimationFrame(loop);
   }
   raf = requestAnimationFrame(loop);
-  gameBgm(true);
   input.blur();
 
   // ---------- 조작: 원버튼 ----------
@@ -1683,7 +1614,6 @@ function outRun(args) {
     if (!alive()) return;   // 이미 다음 판이 시작됐다면 이 판의 뒷정리는 끝난 것
     runGen++;               // 이 판에 걸린 타이머를 전부 무효화
     cancelAnimationFrame(raf);
-    gameBgm(false);
     document.removeEventListener("keydown", kd, true);
     document.removeEventListener("keyup", ku, true);
     document.removeEventListener("pointerup", release);
@@ -1715,7 +1645,6 @@ const COMMANDS = {
   location: outLocation, map: outLocation,
   account: outAccount, accounts: outAccount,
   contact: outContact,
-  music: outMusic,
   share: outShare,
   whoami: outWhoami,
   ls: outLs, dir: outLs,
@@ -1731,7 +1660,6 @@ const COMMANDS = {
 const COMPLETIONS = [...new Set(Object.keys(COMMANDS).concat([
   "clear", "cat", "cd ..", "sudo marry", "git log", "npm test",
   "run easy", "theme amber", "theme green", "theme default",
-  "music list", "music next", "music 1", "music 2", "music 3",
 ]))].sort();
 
 const CAT_FILES = {
@@ -1786,7 +1714,6 @@ function execute(raw) {
       html = v === "amber" ? L(`🟠 앰버 CRT 모드 — 1980년대 모니터에 오신 것을 환영합니다`, "o-ylw")
         : v === "green" ? L(`🟢 그린 CRT 모드 — 형광 인광의 감성`, "o-grn")
         : L(`기본 테마로 돌아왔습니다.`);
-      html += applyGreenBgm(v === "green");
     } else {
       html = L(`사용법: <span class="o-cyn">theme amber</span> · <span class="o-cyn">theme green</span> · <span class="o-cyn">theme default</span>`, "o-dim");
     }
@@ -1839,7 +1766,7 @@ function startCountdowns() {
 =================================================================== */
 const CHIP_LIST = [
   ["❓", "help"], ["📖", "info"], ["📅", "dday"], ["📷", "gallery"],
-  ["📍", "location"], ["💌", "account"], ["📞", "contact"], ["♪", "music"], ["🏃", "run"], ["🔗", "share"], ["💍", "cd .."],
+  ["📍", "location"], ["💌", "account"], ["📞", "contact"], ["🏃", "run"], ["🔗", "share"], ["💍", "cd .."],
 ];
 /* 칩 = 모바일용 자동완성.
    입력이 비어 있으면 기본 메뉴, 뭔가 입력하면 일치하는 명령을 추천으로 보여준다.
@@ -1961,65 +1888,7 @@ document.addEventListener("touchmove", (e) => {
 try {
   const th = localStorage.getItem("devTheme");
   if (th === "amber" || th === "green") document.body.classList.add("crt-" + th);
-  if (th === "green") greenOn = true;   // 저장된 테마가 그린이면 전용 트랙으로 시작
 } catch {}
-
-/* ===================================================================
-   배경 음악
-=================================================================== */
-const audio = $("bgm");
-const bgmBtn = $("bgmBtn");
-audio.src = greenOn ? GREEN_TRACK.file : TRACKS[trackIdx].file;
-audio.volume = 0.5;
-let bgmWanted = true;
-const syncBgm = () => bgmBtn.classList.toggle("off", audio.paused);
-function toggleBgm(on) {
-  if (on) { bgmWanted = true; audio.play().then(syncBgm).catch(() => {}); }
-  else { bgmWanted = false; audio.pause(); }
-  syncBgm();
-}
-bgmBtn.addEventListener("click", (e) => { e.stopPropagation(); toggleBgm(audio.paused); });
-audio.addEventListener("play", syncBgm);
-audio.addEventListener("pause", syncBgm);
-/* 그린 CRT 모드 ↔ 전용 트랙(GREEN_TRACK) 전환.
-   재생 중이었다면 이어서 재생하고, 꺼져 있었다면 강제로 켜지 않는다. */
-function applyGreenBgm(on) {
-  if (on === greenOn) return "";
-  greenOn = on;
-  const playing = !audio.paused;
-  audio.src = on ? GREEN_TRACK.file : TRACKS[trackIdx].file;
-  if (playing) { bgmWanted = true; audio.play().then(syncBgm).catch(() => {}); }
-  syncBgm();
-  if (on) {
-    return L(`♪ BGM → <span class="o-grn">${GREEN_TRACK.name}</span>`
-      + (playing ? " 재생" : ` <span class="o-dim">— ♪ 버튼을 누르면 재생됩니다</span>`), "o-dim");
-  }
-  return L(`♪ BGM → ${TRACKS[trackIdx].name} 으로 복귀`, "o-dim");
-}
-
-/* 게임 시작/종료 시 BGM 전환. 음악이 꺼져 있으면 강제로 켜지 않는다. */
-function gameBgm(on) {
-  if (on) {
-    if (gameBgmPrev !== null) return;
-    gameBgmPrev = audio.getAttribute("src");
-    if (audio.paused) return;                     // 꺼져 있으면 그대로 둔다
-    audio.src = GAME_TRACK.file;
-    audio.play().then(syncBgm).catch(() => {});
-  } else {
-    if (gameBgmPrev === null) return;
-    const prev = gameBgmPrev; gameBgmPrev = null;
-    if (audio.getAttribute("src") !== GAME_TRACK.file) return;
-    const playing = !audio.paused;
-    audio.src = prev;
-    if (playing) audio.play().then(syncBgm).catch(() => {});
-  }
-  syncBgm();
-}
-
-const kick = () => { if (bgmWanted) audio.play().then(syncBgm).catch(() => {}); };
-window.addEventListener("touchend", kick, { once: true });
-window.addEventListener("click", kick, { once: true });
-kick();
 
 /* ===================================================================
    라이트박스
@@ -2121,8 +1990,6 @@ async function bootPause(ms) { if (!reduceMotion && !skipBoot) await sleep(ms); 
     L(`<span class="o-grn">✔</span> 두 사람의 마음 컴파일 완료`),
     L(`<span class="o-grn">✔</span> 평생의 약속 빌드 성공 <span class="o-dim">(0 errors, 0 warnings)</span>`),
     L(`<span class="o-grn">✔</span> 초대장 배포 완료`),
-    GAP,
-    L(`# BGM: Canon in D 8bit 외 2곡 (3번은 자작곡) — music list`, "o-dim"),
   ], 140);
   await bootPause(400);
   await typeCmd("help");
