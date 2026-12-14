@@ -250,7 +250,7 @@
     touch-action: none; user-select: none;
   }
   .run-title { font-size: 13px; color: var(--grn); letter-spacing: 1px; }
-  .run-sub { font-size: 11.5px; color: var(--dim); }
+  .run-sub { font-size: 11.5px; color: var(--dim); text-align: center; line-height: 1.65; word-break: keep-all; }
   .run-modal .run-cv { width: 100%; max-width: 420px; max-height: 52vh; }
 
   .run-cv {
@@ -259,7 +259,7 @@
     background: #070c13; border: 1px solid var(--line); border-radius: 6px;
     touch-action: manipulation; user-select: none; cursor: pointer;
   }
-  .run-hud { font-size: 12.5px; color: var(--dim); margin-top: 6px; }
+  .run-hud { font-size: 12.5px; color: var(--dim); margin-top: 6px; text-align: center; line-height: 1.65; word-break: keep-all; }
   .run-pad { display: flex; gap: 8px; margin-top: 8px; justify-content: center; }
   .run-pad button {
     font-family: inherit; font-size: 14px; cursor: pointer; padding: 11px 16px;
@@ -1131,7 +1131,7 @@ function outRun(args) {
       <button class="jump" data-k="j">▲ 점프 (화면 아무 곳이나 탭)</button>
       <button data-k="q">✕</button>
     </span>
-    <div class="run-sub">♥ ${COMBO_STEP}개 연속마다 배수 ↑ · 흘리면 조금 내려감 · 넘어지면 초기화 · 종료 Q</div>`;
+    <div class="run-sub">♥ ${COMBO_STEP}개 연속마다 배수 ↑ · 흘리면 조금 내려감<br>넘어지면 초기화 · 종료 Q</div>`;
   document.body.appendChild(modal);
   const prevOverflow = document.body.style.overflow;
   document.body.style.overflow = "hidden";
@@ -1623,13 +1623,13 @@ function outRun(args) {
     const m = mult();
     const head = `STAGE ${stage + 1}/${STAGES.length} <span class="o-dim">${STAGES[stage].name}</span>`;
     hud.innerHTML = allDone
-      ? `🎉 만갑 ♥ 효경 드디어 도착! <b>${banked}점</b>`
-        + `${ringsGot === STAGES.length ? ` · <span class="o-ylw">💍 반지 전부!</span>` : ringsGot ? ` · 💍 ${ringsGot}/${STAGES.length}` : ""}`
-        + `${deaths ? ` · 넘어진 횟수 ${deaths}` : " · 무사고!"} — 다시: <b>game</b>`
-      : won ? `✅ 효경이에게 한 걸음 더 가까이! <b>+${CLEAR_BONUS + (stageDied ? 0 : NOHIT_BONUS)}</b>`
-              + `${stageDied ? "" : ` <span class="o-grn">무사고!</span>`} · 다음 스테이지로…`
-      : dead ? `💥 앗! 만갑이 넘어졌다… 효경이가 기다려요! <span class="o-dim">점수·배수 초기화</span>`
-      : `${head}　만갑→효경 <b>${remainM}m</b>　♥ ${got}/${hearts.length}　` +
+      ? `🎉 만갑 ♥ 효경 드디어 도착! <b>${banked}점</b><br>`
+        + `${ringsGot === STAGES.length ? `<span class="o-ylw">💍 반지 전부!</span> · ` : ringsGot ? `💍 ${ringsGot}/${STAGES.length} · ` : ""}`
+        + `${deaths ? `넘어진 횟수 ${deaths}` : "무사고!"} · 다시: <b>game</b>`
+      : won ? `✅ 효경이에게 한 걸음 더 가까이! <b>+${CLEAR_BONUS + (stageDied ? 0 : NOHIT_BONUS)}</b>${stageDied ? "" : ` <span class="o-grn">무사고!</span>`}<br>다음 스테이지로 이동합니다…`
+      : dead ? `💥 앗! 만갑이 넘어졌다… 효경이가 기다려요!<br><span class="o-dim">이 스테이지 점수·배수 초기화</span>`
+      : `${head} · 만갑→효경 <b>${remainM}m</b><br>` +
+        `♥ ${got}/${hearts.length}　` +
         (m > 1 ? `<span class="o-ylw">×${m}</span>　` : `<span class="o-dim">×1</span>　`) +
         (rings.length ? (rings[0].got ? `<span class="o-ylw">💍</span>　` : `<span class="o-dim">💍</span>　`) : "") +
         (star > 0 ? `<span class="o-ylw">💐 사랑의 힘 ${Math.ceil(star / 60)}s</span>　` : "") +
