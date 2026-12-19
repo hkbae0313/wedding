@@ -644,11 +644,7 @@ function outContact() {
     </span>`);
   return L(`# cat contact.vcf`, "o-h")
     + row("신랑", CONFIG.groom)
-    + row("신랑 아버지", { name: CONFIG.groom.father, phone: CONFIG.groom.fatherPhone })
-    + row("신랑 어머니", { name: CONFIG.groom.mother, phone: CONFIG.groom.motherPhone })
-    + row("신부", CONFIG.bride)
-    + row("신부 아버지", { name: CONFIG.bride.father, phone: CONFIG.bride.fatherPhone })
-    + row("신부 어머니", { name: CONFIG.bride.mother, phone: CONFIG.bride.motherPhone });
+    + row("신부", CONFIG.bride);
 }
 
 function outShare() {
