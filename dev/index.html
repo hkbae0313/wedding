@@ -423,8 +423,8 @@
    ★ 여기만 수정하면 됩니다 ★
 =================================================================== */
 const CONFIG = {
-  groom: { name: "허만갑", father: "허동화", mother: "이미화", order: "아들", phone: "010-1234-5678" },
-  bride: { name: "배효경", father: "배광수", mother: "최영아", order: "딸", phone: "010-8765-4321" },
+  groom: { name: "허만갑", father: "허동화", mother: "이미화", order: "아들", phone: "010-3351-0159", fatherPhone: "010-5669-0159", motherPhone: "010-3074-7776" },
+  bride: { name: "배효경", father: "배광수", mother: "최영아", order: "딸", phone: "010-8640-5428", fatherPhone: "010-5687-0313", motherPhone: "010-8781-2507" },
 
   // 예식 일시 (년, 월, 일, 시, 분)
   date: new Date(2027, 2, 6, 12, 30),   // ※ 월은 0부터: 2 = 3월
@@ -441,14 +441,10 @@ const CONFIG = {
 
   accounts: {
     groom: [
-      { bank: "카카오뱅크", num: "3333-01-2345678", holder: "허만갑" },
-      { bank: "국민은행", num: "123401-04-567890", holder: "허동화 (부)" },
-      { bank: "신한은행", num: "110-123-456789", holder: "이미화 (모)" },
+      { bank: "신한은행", num: "110-389-110589", holder: "허만갑" }
     ],
     bride: [
-      { bank: "토스뱅크", num: "1000-1234-5678", holder: "배효경" },
-      { bank: "우리은행", num: "1002-123-456789", holder: "배광수 (부)" },
-      { bank: "하나은행", num: "123-910456-78901", holder: "최영아 (모)" },
+      { bank: "우리은행", num: "1002-954-776709", holder: "배효경" }
     ],
   },
 
@@ -648,7 +644,11 @@ function outContact() {
     </span>`);
   return L(`# cat contact.vcf`, "o-h")
     + row("신랑", CONFIG.groom)
-    + row("신부", CONFIG.bride);
+    + row("신랑 아버지", { name: CONFIG.groom.father, phone: CONFIG.groom.fatherPhone })
+    + row("신랑 어머니", { name: CONFIG.groom.mother, phone: CONFIG.groom.motherPhone })
+    + row("신부", CONFIG.bride)
+    + row("신부 아버지", { name: CONFIG.bride.father, phone: CONFIG.bride.fatherPhone })
+    + row("신부 어머니", { name: CONFIG.bride.mother, phone: CONFIG.bride.motherPhone });
 }
 
 function outShare() {
